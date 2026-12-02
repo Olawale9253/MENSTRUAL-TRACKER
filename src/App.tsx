@@ -19,17 +19,26 @@ import { PartnerView } from './components/PartnerView';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SettingsView } from './components/SettingsView';
 import { SplashScreen } from './components/SplashScreen';
-import { AppTab, DailyLog, PartnerSnapshot, UserSettings } from './types/cycle';
+import {
+  AppTab,
+  DailyLog,
+  PartnerFeedback,
+  PartnerSnapshot,
+  UserSettings,
+} from './types/cycle';
 import { analyzeCycles } from './utils/cycleEngine';
 import { addDays, getTodayKey } from './utils/date';
 import {
   buildPartnerSnapshot,
+  parsePartnerFeedbackFromUrl,
   parsePartnerSnapshotFromUrl,
 } from './utils/partnerLink';
 import {
   loadLogs,
+  loadPartnerFeedback,
   loadSettings,
   saveLogs,
+  savePartnerFeedback,
   saveSettings,
 } from './utils/storage';
 
@@ -52,12 +61,27 @@ export function App() {
     () => parsePartnerSnapshotFromUrl()
   );
   const [previewPartner, setPreviewPartner] = useState<boolean>(false);
+  const [partnerFeedback, setPartnerFeedback] = useState<PartnerFeedback[]>(() => {
+    const existing = loadPartnerFeedback();
+    const fromUrl = parsePartnerFeedbackFromUrl();
+    if (fromUrl && !existing.some((item) => item.id === fromUrl.id)) {
+      if (typeof window !== 'undefined') {
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+      return [fromUrl, ...existing];
+    }
+    return existing;
+  });
 
   const todayKey = getTodayKey();
 
   useEffect(() => {
     saveLogs(logs);
   }, [logs]);
+
+  useEffect(() => {
+    savePartnerFeedback(partnerFeedback);
+  }, [partnerFeedback]);
 
   useEffect(() => {
     saveSettings(settings);
@@ -188,6 +212,16 @@ export function App() {
     }
   };
 
+  const handleAddFeedback = (fb: PartnerFeedback) => {
+    setPartnerFeedback((prev) => [fb, ...prev]);
+  };
+
+  const handleDismissFeedback = (id: string) => {
+    setPartnerFeedback((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, read: true } : item))
+    );
+  };
+
   if (showSplash) {
     return <SplashScreen onComplete={() => setShowSplash(false)} />;
   }
@@ -196,6 +230,7 @@ export function App() {
     return (
       <PartnerView
         snapshot={urlPartnerSnapshot}
+        onSendFeedback={handleAddFeedback}
         onExit={() => {
           setUrlPartnerSnapshot(null);
           if (typeof window !== 'undefined') {
@@ -212,6 +247,7 @@ export function App() {
       <PartnerView
         snapshot={snapshot}
         isPreview
+        onSendFeedback={handleAddFeedback}
         onExit={() => setPreviewPartner(false)}
       />
     );
@@ -248,9 +284,9 @@ export function App() {
         <div className="space-y-8">
           {/* Brand */}
           <div className="flex items-center gap-3 px-2">
-            <img src="/icon.svg" alt="Miraeva logo" className="w-9 h-9 rounded-xl shadow-xs" />
+            <img src="/icon.svg" alt="HerFlow logo" className="w-9 h-9 rounded-xl shadow-xs" />
             <div>
-              <div className="font-display text-xl font-semibold leading-none">Miraeva</div>
+              <div className="font-display text-xl font-semibold leading-none">HerFlow</div>
               <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                 Cycle &amp; Wellness
               </div>
@@ -336,8 +372,8 @@ export function App() {
         }}
       >
         <div className="flex items-center gap-2.5">
-          <img src="/icon.svg" alt="Miraeva logo" className="w-8 h-8 rounded-xl" />
-          <span className="font-display text-lg font-semibold">Miraeva</span>
+          <img src="/icon.svg" alt="HerFlow logo" className="w-8 h-8 rounded-xl" />
+          <span className="font-display text-lg font-semibold">HerFlow</span>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -377,6 +413,8 @@ export function App() {
             logs={logs}
             analysis={analysis}
             settings={settings}
+            unreadFeedback={partnerFeedback.filter((f) => !f.read)}
+            onDismissFeedback={handleDismissFeedback}
             onOpenLogModal={(dateKey) => setEditingDateKey(dateKey)}
             onQuickTogglePeriodToday={handleQuickTogglePeriodToday}
             onUpdateTodayWellness={handleUpdateTodayWellness}
@@ -403,6 +441,7 @@ export function App() {
             logs={logs}
             analysis={analysis}
             settings={settings}
+            partnerFeedback={partnerFeedback}
             onUpdateSettings={handleUpdateSettings}
             onPreviewPartnerView={() => setPreviewPartner(true)}
           />

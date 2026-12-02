@@ -5,11 +5,12 @@ import {
   Check,
   Copy,
   Eye,
+  Heart,
   HeartHandshake,
   Link2,
   Share2,
 } from 'lucide-react';
-import { CycleAnalysis, DailyLog, UserSettings } from '../types/cycle';
+import { CycleAnalysis, DailyLog, PartnerFeedback, UserSettings } from '../types/cycle';
 import { buildPartnerShareUrl, buildPartnerSnapshot } from '../utils/partnerLink';
 
 interface CareViewProps {
@@ -17,6 +18,7 @@ interface CareViewProps {
   logs: Record<string, DailyLog>;
   analysis: CycleAnalysis;
   settings: UserSettings;
+  partnerFeedback: PartnerFeedback[];
   onUpdateSettings: (partial: Partial<UserSettings>) => void;
   onPreviewPartnerView: () => void;
 }
@@ -26,6 +28,7 @@ export const CareView: React.FC<CareViewProps> = ({
   logs,
   analysis,
   settings,
+  partnerFeedback,
   onUpdateSettings,
   onPreviewPartnerView,
 }) => {
@@ -57,12 +60,12 @@ export const CareView: React.FC<CareViewProps> = ({
     const partnerGreeting = settings.partnerName.trim()
       ? `Hey ${settings.partnerName.trim()}, `
       : 'Hey love, ';
-    const shareText = `${partnerGreeting}open my Miraeva Partner Link to see my cycle calendar, moods, symptoms, and how to support me today.`;
+    const shareText = `${partnerGreeting}open my HerFlow Partner Link to see my cycle calendar, moods, symptoms, and how to support me today.`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Miraeva Partner Companion',
+          title: 'HerFlow Partner Companion',
           text: shareText,
           url: partnerUrl,
         });
@@ -82,7 +85,7 @@ export const CareView: React.FC<CareViewProps> = ({
     const perm = await Notification.requestPermission();
     setNotifPermission(perm);
     if (perm === 'granted') {
-      new Notification('Miraeva Reminders Active', {
+      new Notification('HerFlow Reminders Active', {
         body: 'You will receive gentle cycle and check-in reminders.',
       });
       showToast('Notifications enabled!');
@@ -134,7 +137,7 @@ export const CareView: React.FC<CareViewProps> = ({
             <div>
               <h2 className="font-display text-lg font-medium">Partner Pairing Link</h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Send your personal link so your partner can open Miraeva and see your cycle calendar, moods, symptoms, and pregnancy chance.
+                Send your personal link so your partner can open HerFlow and see your cycle calendar, moods, symptoms, and pregnancy chance.
               </p>
             </div>
           </div>
@@ -277,6 +280,69 @@ export const CareView: React.FC<CareViewProps> = ({
             </button>
           </div>
         </div>
+      </section>
+
+      {/* Partner Views & Caring Feedback */}
+      <section
+        className="rounded-3xl border p-5 sm:p-6 space-y-4"
+        style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: 'var(--accent-rose-soft)',
+              color: 'var(--accent-rose)',
+            }}
+          >
+            <Heart className="w-5 h-5" />
+          </div>
+          <div>
+            <h2 className="font-display text-lg font-medium">
+              Partner Activity &amp; Caring Feedback
+            </h2>
+            <p className="text-xs text-[var(--text-secondary)]">
+              When your partner views your cycle and sends a caring reply, it appears here.
+            </p>
+          </div>
+        </div>
+
+        {partnerFeedback.length === 0 ? (
+          <p
+            className="text-xs text-[var(--text-secondary)] p-4 rounded-2xl"
+            style={{ backgroundColor: 'var(--bg-subtle)' }}
+          >
+            No caring notes received yet. Share your Partner Companion Link above so he can view your cycle and send back a note!
+          </p>
+        ) : (
+          <div className="space-y-2.5">
+            {partnerFeedback.map((item) => (
+              <div
+                key={item.id}
+                className="p-4 rounded-2xl border space-y-1"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-soft)',
+                }}
+              >
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold text-[var(--accent-rose)]">
+                    {item.partnerName} viewed your cycle
+                  </span>
+                  <span className="text-[var(--text-secondary)]">
+                    {new Date(item.viewedAt).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: 'numeric',
+                      minute: '2-digit',
+                    })}
+                  </span>
+                </div>
+                <p className="text-sm font-medium">&ldquo;{item.message}&rdquo;</p>
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Cycle Reminders Section */}

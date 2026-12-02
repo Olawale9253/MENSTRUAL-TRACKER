@@ -149,6 +149,14 @@ export interface PartnerSnapshot {
   updatedAt: string;
 }
 
+export interface PartnerFeedback {
+  id: string;
+  partnerName: string;
+  message: string;
+  viewedAt: string;
+  read?: boolean;
+}
+
 export interface AppDataExport {
   version: 1;
   exportedAt: string;

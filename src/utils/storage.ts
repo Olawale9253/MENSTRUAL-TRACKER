@@ -4,6 +4,24 @@ import { addDays, getTodayKey } from './date';
 
 const LOGS_STORAGE_KEY = 'luna_cycle_logs_v1';
 const SETTINGS_STORAGE_KEY = 'luna_cycle_settings_v1';
+const PARTNER_FEEDBACK_KEY = 'herflow_partner_feedback_v1';
+
+export function loadPartnerFeedback(): import('../types/cycle').PartnerFeedback[] {
+  try {
+    const raw = localStorage.getItem(PARTNER_FEEDBACK_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function savePartnerFeedback(
+  items: import('../types/cycle').PartnerFeedback[]
+): void {
+  localStorage.setItem(PARTNER_FEEDBACK_KEY, JSON.stringify(items));
+}
 
 export function loadLogs(): Record<string, DailyLog> {
   try {

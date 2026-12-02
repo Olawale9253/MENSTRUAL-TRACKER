@@ -1,4 +1,4 @@
-# Miraeva: Cycle & Wellness Tracker
+# HerFlow: Cycle & Wellness Tracker
 
 A privacy-first, local-first menstrual cycle, symptom, and wellness tracker built with React, TypeScript, Tailwind CSS, and Vite.
 

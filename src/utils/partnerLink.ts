@@ -2,6 +2,7 @@ import {
   CycleAnalysis,
   DailyLog,
   MoodId,
+  PartnerFeedback,
   PartnerSnapshot,
   SymptomId,
   UserSettings,
@@ -125,8 +126,44 @@ export function buildPartnerShareUrl(snapshot: PartnerSnapshot): string {
   const base =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
-      : 'https://miraeva.app/';
+      : 'https://herflow.app/';
   return `${base}?p=${token}`;
+}
+
+export function buildPartnerFeedbackUrl(
+  partnerName: string,
+  message: string
+): string {
+  const payload = `${partnerName.trim() || 'Your Partner'}|${message.trim()}|${Date.now().toString(36)}`;
+  const token = toBase64Url(payload);
+  const base =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}`
+      : 'https://herflow.app/';
+  return `${base}?fb=${token}`;
+}
+
+export function parsePartnerFeedbackFromUrl(): PartnerFeedback | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get('fb');
+  if (!raw) return null;
+
+  try {
+    const decoded = fromBase64Url(raw);
+    const [partnerName, message, ts36] = decoded.split('|');
+    if (!message) return null;
+    const ms = ts36 ? parseInt(ts36, 36) : Date.now();
+    return {
+      id: `fb-${ms}`,
+      partnerName: partnerName || 'Your Partner',
+      message,
+      viewedAt: new Date(Number.isNaN(ms) ? Date.now() : ms).toISOString(),
+      read: false,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function parsePartnerSnapshotFromUrl(todayKey?: string): PartnerSnapshot | null {

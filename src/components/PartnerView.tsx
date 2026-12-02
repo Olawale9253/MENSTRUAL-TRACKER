@@ -2,15 +2,19 @@ import React, { useMemo, useState } from 'react';
 import {
   Baby,
   CalendarHeart,
+  Check,
   ChevronLeft,
   ChevronRight,
+  Heart,
   HeartHandshake,
+  Send,
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { PartnerSnapshot, PregnancyChanceLevel } from '../types/cycle';
+import { PartnerFeedback, PartnerSnapshot, PregnancyChanceLevel } from '../types/cycle';
 import { MOOD_OPTIONS, PHASE_INFO, SYMPTOM_OPTIONS } from '../utils/constants';
 import { computePregnancyChanceForDate } from '../utils/cycleEngine';
+import { buildPartnerFeedbackUrl } from '../utils/partnerLink';
 import {
   addDays,
   diffDays,
@@ -26,6 +30,7 @@ import {
 interface PartnerViewProps {
   snapshot: PartnerSnapshot;
   isPreview?: boolean;
+  onSendFeedback?: (feedback: PartnerFeedback) => void;
   onExit: () => void;
 }
 
@@ -58,9 +63,17 @@ function getChanceBadgeStyle(chance: PregnancyChanceLevel) {
   }
 }
 
+const QUICK_CARING_NOTES = [
+  'Thinking of you, Angel',
+  'Bringing you warm tea & snacks',
+  "I've got dinner tonight, rest up",
+  'Sending you the biggest hug today',
+];
+
 export const PartnerView: React.FC<PartnerViewProps> = ({
   snapshot,
   isPreview = false,
+  onSendFeedback,
   onExit,
 }) => {
   const todayKey = getTodayKey();
@@ -68,6 +81,9 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
   const [viewYear, setViewYear] = useState(initialDate.getFullYear());
   const [viewMonth, setViewMonth] = useState(initialDate.getMonth());
   const [selectedDate, setSelectedDate] = useState<string>(todayKey);
+  const [senderName, setSenderName] = useState(snapshot.partnerName || '');
+  const [feedbackMsg, setFeedbackMsg] = useState('');
+  const [feedbackSent, setFeedbackSent] = useState<string | null>(null);
 
   const periodSet = useMemo(() => new Set(snapshot.periodDates), [snapshot.periodDates]);
 
@@ -179,6 +195,53 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
     ? getChanceBadgeStyle(snapshot.pregnancyChance)
     : null;
 
+  const handleSendCaringFeedback = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = feedbackMsg.trim();
+    if (!trimmed) return;
+
+    const partnerLabel = senderName.trim() || 'Your Partner';
+    const feedbackItem: PartnerFeedback = {
+      id: `fb-${Date.now()}`,
+      partnerName: partnerLabel,
+      message: trimmed,
+      viewedAt: new Date().toISOString(),
+      read: false,
+    };
+
+    onSendFeedback?.(feedbackItem);
+
+    const fbUrl = buildPartnerFeedbackUrl(partnerLabel, trimmed);
+    const shareText = `${partnerLabel} viewed your HerFlow cycle and sent a caring note: "${trimmed}"`;
+
+    if (!isPreview && navigator.share) {
+      try {
+        await navigator.share({
+          title: 'HerFlow Caring Note',
+          text: shareText,
+          url: fbUrl,
+        });
+        setFeedbackSent('Caring note sent! She will see it when she opens your reply.');
+        setFeedbackMsg('');
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
+    }
+
+    if (!isPreview) {
+      try {
+        await navigator.clipboard.writeText(`${shareText}\n${fbUrl}`);
+        setFeedbackSent('Caring note & link copied! Paste it in chat to notify her.');
+      } catch {
+        setFeedbackSent('Caring note saved!');
+      }
+    } else {
+      setFeedbackSent('Caring note added to your HerFlow inbox!');
+    }
+    setFeedbackMsg('');
+  };
+
   return (
     <div
       className="min-h-[100dvh] py-6 px-4 sm:px-8"
@@ -199,7 +262,7 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
             </div>
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-rose)]">
-                {isPreview ? 'Partner View Preview' : 'Miraeva Partner Companion'}
+                {isPreview ? 'Partner View Preview' : 'HerFlow Partner Companion'}
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-medium">
                 {snapshot.partnerName
@@ -504,8 +567,94 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
           </div>
         </section>
 
+        {/* Send Caring Feedback */}
+        <section
+          className="rounded-3xl border p-5 sm:p-6 space-y-4"
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
+        >
+          <div className="flex items-center gap-2.5">
+            <Heart className="w-4 h-4 text-[var(--accent-rose)]" />
+            <div>
+              <h2 className="font-display text-lg font-medium">
+                Send Caring Feedback to {snapshot.name}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Let her know you checked in on her cycle and send a sweet note back.
+              </p>
+            </div>
+          </div>
+
+          {feedbackSent && (
+            <div
+              className="px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium flex items-center gap-2"
+              style={{
+                backgroundColor: 'var(--accent-sage-soft)',
+                borderColor: 'var(--accent-sage)',
+              }}
+            >
+              <Check className="w-4 h-4 shrink-0 text-[var(--accent-sage)]" />
+              {feedbackSent}
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            {QUICK_CARING_NOTES.map((note) => (
+              <button
+                key={note}
+                type="button"
+                onClick={() => setFeedbackMsg(note)}
+                className="px-3 py-1.5 rounded-full border text-xs font-medium hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                style={{
+                  backgroundColor:
+                    feedbackMsg === note ? 'var(--accent-rose-soft)' : 'var(--bg-subtle)',
+                  borderColor:
+                    feedbackMsg === note ? 'var(--accent-rose)' : 'var(--border-soft)',
+                }}
+              >
+                {note}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSendCaringFeedback} className="space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                placeholder="Your name"
+                value={senderName}
+                onChange={(e) => setSenderName(e.target.value)}
+                className="px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-soft)',
+                }}
+              />
+              <input
+                type="text"
+                placeholder={`Write something sweet for ${snapshot.name}...`}
+                value={feedbackMsg}
+                onChange={(e) => setFeedbackMsg(e.target.value)}
+                className="sm:col-span-2 px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-soft)',
+                }}
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={!feedbackMsg.trim()}
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-50 transition-opacity cursor-pointer"
+              style={{ backgroundColor: 'var(--accent-rose)' }}
+            >
+              <Send className="w-3.5 h-3.5" />
+              Send Caring Feedback
+            </button>
+          </form>
+        </section>
+
         <footer className="text-center text-xs text-[var(--text-secondary)] pb-6">
-          Shared from {snapshot.name}&apos;s Miraeva Cycle Sanctuary ({formatShortDate(snapshot.updatedAt.slice(0, 10))})
+          Shared from {snapshot.name}&apos;s HerFlow Cycle Sanctuary ({formatShortDate(snapshot.updatedAt.slice(0, 10))})
         </footer>
       </div>
     </div>
