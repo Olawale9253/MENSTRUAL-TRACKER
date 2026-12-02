@@ -248,8 +248,16 @@ export function App() {
     setPartnerFeedback((prev) => [fb, ...prev]);
   };
 
-  const handleDismissFeedback = () => {
-    setPartnerFeedback((prev) => prev.map((item) => ({ ...item, read: true })));
+  const unreadCareCount = useMemo(
+    () => partnerFeedback.filter((item) => !item.read).length,
+    [partnerFeedback]
+  );
+
+  const handleSelectTab = (tab: AppTab) => {
+    setActiveTab(tab);
+    if (tab === 'care' && unreadCareCount > 0) {
+      setPartnerFeedback((prev) => prev.map((item) => ({ ...item, read: true })));
+    }
   };
 
   if (showSplash) {
@@ -332,8 +340,8 @@ export function App() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all cursor-pointer ${
+                  onClick={() => handleSelectTab(item.id)}
+                  className={`w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all cursor-pointer ${
                     active ? 'font-semibold shadow-xs' : 'hover:bg-[var(--bg-subtle)]'
                   }`}
                   style={
@@ -345,8 +353,18 @@ export function App() {
                       : undefined
                   }
                 >
-                  <Icon className="w-4 h-4" />
-                  {item.label}
+                  <span className="flex items-center gap-3">
+                    <Icon className="w-4 h-4" />
+                    {item.label}
+                  </span>
+                  {item.id === 'care' && unreadCareCount > 0 && (
+                    <span
+                      className="min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold text-white flex items-center justify-center"
+                      style={{ backgroundColor: 'var(--accent-rose)' }}
+                    >
+                      {unreadCareCount > 9 ? '9+' : unreadCareCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -443,8 +461,6 @@ export function App() {
             logs={logs}
             analysis={analysis}
             settings={settings}
-            unreadFeedback={partnerFeedback.filter((f) => !f.read)}
-            onDismissFeedback={handleDismissFeedback}
             onOpenLogModal={(dateKey) => setEditingDateKey(dateKey)}
             onQuickTogglePeriodToday={handleQuickTogglePeriodToday}
             onUpdateTodayWellness={handleUpdateTodayWellness}
@@ -501,13 +517,23 @@ export function App() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setActiveTab(item.id)}
-              className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium cursor-pointer"
+              onClick={() => handleSelectTab(item.id)}
+              className="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium cursor-pointer"
               style={{
                 color: active ? 'var(--accent-rose)' : 'var(--text-secondary)',
               }}
             >
-              <Icon className="w-4 h-4 mb-0.5" />
+              <div className="relative">
+                <Icon className="w-4 h-4 mb-0.5" />
+                {item.id === 'care' && unreadCareCount > 0 && (
+                  <span
+                    className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center"
+                    style={{ backgroundColor: 'var(--accent-rose)' }}
+                  >
+                    {unreadCareCount > 9 ? '9+' : unreadCareCount}
+                  </span>
+                )}
+              </div>
               {item.label}
             </button>
           );

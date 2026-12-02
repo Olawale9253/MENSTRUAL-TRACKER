@@ -7,15 +7,13 @@ import {
   Check,
   Droplets,
   GlassWater,
-  Heart,
   Leaf,
   Plus,
   Sparkles,
   Sun,
   Utensils,
-  X,
 } from 'lucide-react';
-import { CycleAnalysis, DailyLog, PartnerFeedback, UserSettings } from '../types/cycle';
+import { CycleAnalysis, DailyLog, UserSettings } from '../types/cycle';
 import { PHASE_INFO, SELF_CARE_OPTIONS } from '../utils/constants';
 import { addDays, formatLongDate, formatShortDate, parseDateKey } from '../utils/date';
 import { CycleRing } from './CycleRing';
@@ -25,8 +23,6 @@ interface DashboardViewProps {
   logs: Record<string, DailyLog>;
   analysis: CycleAnalysis;
   settings: UserSettings;
-  unreadFeedback: PartnerFeedback[];
-  onDismissFeedback: () => void;
   onOpenLogModal: (dateKey: string) => void;
   onQuickTogglePeriodToday: () => void;
   onUpdateTodayWellness: (patch: { waterGlasses?: number; selfCare?: string[] }) => void;
@@ -37,8 +33,6 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   logs,
   analysis,
   settings,
-  unreadFeedback,
-  onDismissFeedback,
   onOpenLogModal,
   onQuickTogglePeriodToday,
   onUpdateTodayWellness,
@@ -72,47 +66,8 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     onUpdateTodayWellness({ selfCare: next });
   };
 
-  const latestFeedback = unreadFeedback[0] ?? null;
-  const extraFeedbackCount = Math.max(0, unreadFeedback.length - 1);
-
   return (
     <div className="space-y-6">
-      {/* Latest Unread Partner Caring Feedback (single banner so Today stays clean) */}
-      {latestFeedback && (
-        <div
-          className="rounded-3xl border p-4 flex items-start justify-between gap-3"
-          style={{
-            backgroundColor: 'var(--accent-rose-soft)',
-            borderColor: 'var(--accent-rose)',
-          }}
-        >
-          <div className="flex items-start gap-3">
-            <Heart className="w-5 h-5 shrink-0 text-[var(--accent-rose)] mt-0.5 fill-[var(--accent-rose)]" />
-            <div>
-              <div className="text-xs font-semibold text-[var(--accent-rose)]">
-                {latestFeedback.type === 'viewed'
-                  ? `${latestFeedback.partnerName} just viewed your cycle`
-                  : `${latestFeedback.partnerName} sent caring feedback`}
-                {extraFeedbackCount > 0 ? ` (+${extraFeedbackCount} more in Care)` : ''}
-              </div>
-              {latestFeedback.type === 'feedback' && latestFeedback.message && (
-                <p className="text-sm font-medium mt-0.5">
-                  &ldquo;{latestFeedback.message}&rdquo;
-                </p>
-              )}
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onDismissFeedback}
-            className="p-1.5 rounded-full hover:bg-black/5 cursor-pointer shrink-0"
-            aria-label="Dismiss caring note"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
-
       {/* Gentle Cycle Reminder Banner */}
       {showPeriodReminder && (
         <div
