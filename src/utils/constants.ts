@@ -22,6 +22,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   trackingGoals: [],
   partnerName: '',
   partnerCode: '',
+  partnerChannelId: '',
   partnerSharePhase: true,
   partnerShareMood: true,
   partnerShareSymptoms: true,

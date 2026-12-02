@@ -119,6 +119,7 @@ export interface UserSettings {
   trackingGoals: string[];
   partnerName: string;
   partnerCode: string;
+  partnerChannelId: string;
   partnerSharePhase: boolean;
   partnerShareMood: boolean;
   partnerShareSymptoms: boolean;
@@ -130,6 +131,7 @@ export interface UserSettings {
 
 export interface PartnerSnapshot {
   v: 1;
+  channelId: string;
   name: string;
   partnerName: string;
   avgCycle: number;
@@ -151,6 +153,7 @@ export interface PartnerSnapshot {
 
 export interface PartnerFeedback {
   id: string;
+  type: 'viewed' | 'feedback';
   partnerName: string;
   message: string;
   viewedAt: string;

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart2,
   CalendarDays,
@@ -33,6 +33,7 @@ import {
   parsePartnerFeedbackFromUrl,
   parsePartnerSnapshotFromUrl,
 } from './utils/partnerLink';
+import { fetchPartnerEvents } from './utils/partnerRelay';
 import {
   loadLogs,
   loadPartnerFeedback,
@@ -82,6 +83,36 @@ export function App() {
   useEffect(() => {
     savePartnerFeedback(partnerFeedback);
   }, [partnerFeedback]);
+
+  const syncPartnerFeedback = useCallback(async () => {
+    if (!settings.partnerChannelId || urlPartnerSnapshot || previewPartner) return;
+    const remoteItems = await fetchPartnerEvents(settings.partnerChannelId);
+    if (remoteItems.length === 0) return;
+
+    setPartnerFeedback((prev) => {
+      const existingIds = new Set(prev.map((item) => item.id));
+      const newOnes = remoteItems.filter((item) => !existingIds.has(item.id));
+      if (newOnes.length === 0) return prev;
+      return [...newOnes, ...prev].sort((a, b) =>
+        b.viewedAt.localeCompare(a.viewedAt)
+      );
+    });
+  }, [settings.partnerChannelId, urlPartnerSnapshot, previewPartner]);
+
+  useEffect(() => {
+    void syncPartnerFeedback();
+    const interval = setInterval(() => {
+      void syncPartnerFeedback();
+    }, 20000);
+    const onFocus = () => {
+      void syncPartnerFeedback();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [syncPartnerFeedback]);
 
   useEffect(() => {
     saveSettings(settings);
@@ -444,6 +475,7 @@ export function App() {
             partnerFeedback={partnerFeedback}
             onUpdateSettings={handleUpdateSettings}
             onPreviewPartnerView={() => setPreviewPartner(true)}
+            onRefreshFeedback={syncPartnerFeedback}
           />
         )}
 

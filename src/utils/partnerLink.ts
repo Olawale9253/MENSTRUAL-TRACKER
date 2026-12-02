@@ -63,6 +63,7 @@ export function buildPartnerSnapshot(
 
   return {
     v: 1,
+    channelId: settings.partnerChannelId || '',
     name: settings.name.trim() || 'Your Partner',
     partnerName: settings.partnerName.trim(),
     avgCycle: analysis.averageCycleLength,
@@ -120,6 +121,7 @@ export function buildPartnerShareUrl(snapshot: PartnerSnapshot): string {
     snapshot.energy ?? '',
     moodIndices,
     symIndices,
+    snapshot.channelId,
   ].join('|');
 
   const token = toBase64Url(compact);
@@ -156,6 +158,7 @@ export function parsePartnerFeedbackFromUrl(): PartnerFeedback | null {
     const ms = ts36 ? parseInt(ts36, 36) : Date.now();
     return {
       id: `fb-${ms}`,
+      type: 'feedback',
       partnerName: partnerName || 'Your Partner',
       message,
       viewedAt: new Date(Number.isNaN(ms) ? Date.now() : ms).toISOString(),
@@ -185,6 +188,7 @@ export function parsePartnerSnapshotFromUrl(todayKey?: string): PartnerSnapshot 
         energyStr,
         moodStr,
         symStr,
+        channelId,
       ] = decoded.split('|');
 
       const avgCycle = Number(avgCycleStr) || 28;
@@ -252,6 +256,7 @@ export function parsePartnerSnapshotFromUrl(todayKey?: string): PartnerSnapshot 
 
       return {
         v: 1,
+        channelId: channelId || '',
         name: name || 'Your Partner',
         partnerName: partnerName || '',
         avgCycle,

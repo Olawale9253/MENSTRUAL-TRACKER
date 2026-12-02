@@ -88,9 +88,13 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             <Heart className="w-5 h-5 shrink-0 text-[var(--accent-rose)] mt-0.5 fill-[var(--accent-rose)]" />
             <div>
               <div className="text-xs font-semibold text-[var(--accent-rose)]">
-                {fb.partnerName} viewed your cycle &amp; sent caring feedback
+                {fb.type === 'viewed'
+                  ? `${fb.partnerName} just viewed your cycle`
+                  : `${fb.partnerName} sent caring feedback`}
               </div>
-              <p className="text-sm font-medium mt-0.5">&ldquo;{fb.message}&rdquo;</p>
+              {fb.type === 'feedback' && fb.message && (
+                <p className="text-sm font-medium mt-0.5">&ldquo;{fb.message}&rdquo;</p>
+              )}
             </div>
           </div>
           <button

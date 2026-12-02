@@ -8,6 +8,7 @@ import {
   Heart,
   HeartHandshake,
   Link2,
+  RefreshCw,
   Share2,
 } from 'lucide-react';
 import { CycleAnalysis, DailyLog, PartnerFeedback, UserSettings } from '../types/cycle';
@@ -21,6 +22,7 @@ interface CareViewProps {
   partnerFeedback: PartnerFeedback[];
   onUpdateSettings: (partial: Partial<UserSettings>) => void;
   onPreviewPartnerView: () => void;
+  onRefreshFeedback: () => Promise<void>;
 }
 
 export const CareView: React.FC<CareViewProps> = ({
@@ -31,8 +33,10 @@ export const CareView: React.FC<CareViewProps> = ({
   partnerFeedback,
   onUpdateSettings,
   onPreviewPartnerView,
+  onRefreshFeedback,
 }) => {
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(
     typeof Notification !== 'undefined' ? Notification.permission : 'default'
   );
@@ -287,24 +291,40 @@ export const CareView: React.FC<CareViewProps> = ({
         className="rounded-3xl border p-5 sm:p-6 space-y-4"
         style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
       >
-        <div className="flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-            style={{
-              backgroundColor: 'var(--accent-rose-soft)',
-              color: 'var(--accent-rose)',
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: 'var(--accent-rose-soft)',
+                color: 'var(--accent-rose)',
+              }}
+            >
+              <Heart className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-display text-lg font-medium">
+                Partner Activity &amp; Caring Feedback
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Automatically notifies you when your partner views your cycle or sends caring feedback.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={async () => {
+              setRefreshing(true);
+              await onRefreshFeedback();
+              setRefreshing(false);
             }}
+            className="self-start sm:self-auto flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer shrink-0"
+            style={{ borderColor: 'var(--border-soft)' }}
           >
-            <Heart className="w-5 h-5" />
-          </div>
-          <div>
-            <h2 className="font-display text-lg font-medium">
-              Partner Activity &amp; Caring Feedback
-            </h2>
-            <p className="text-xs text-[var(--text-secondary)]">
-              When your partner views your cycle and sends a caring reply, it appears here.
-            </p>
-          </div>
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? 'Checking...' : 'Check Now'}
+          </button>
         </div>
 
         {partnerFeedback.length === 0 ? (
@@ -312,7 +332,7 @@ export const CareView: React.FC<CareViewProps> = ({
             className="text-xs text-[var(--text-secondary)] p-4 rounded-2xl"
             style={{ backgroundColor: 'var(--bg-subtle)' }}
           >
-            No caring notes received yet. Share your Partner Companion Link above so he can view your cycle and send back a note!
+            No partner activity yet. Once he opens your Partner Companion Link or sends caring feedback, it will arrive here automatically.
           </p>
         ) : (
           <div className="space-y-2.5">
@@ -327,7 +347,9 @@ export const CareView: React.FC<CareViewProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-[var(--accent-rose)]">
-                    {item.partnerName} viewed your cycle
+                    {item.type === 'viewed'
+                      ? `${item.partnerName} opened and viewed your cycle`
+                      : `${item.partnerName} sent caring feedback`}
                   </span>
                   <span className="text-[var(--text-secondary)]">
                     {new Date(item.viewedAt).toLocaleDateString('en-US', {
@@ -338,7 +360,9 @@ export const CareView: React.FC<CareViewProps> = ({
                     })}
                   </span>
                 </div>
-                <p className="text-sm font-medium">&ldquo;{item.message}&rdquo;</p>
+                {item.type === 'feedback' && item.message && (
+                  <p className="text-sm font-medium">&ldquo;{item.message}&rdquo;</p>
+                )}
               </div>
             ))}
           </div>

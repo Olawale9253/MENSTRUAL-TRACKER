@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Baby,
   CalendarHeart,
@@ -15,6 +15,7 @@ import { PartnerFeedback, PartnerSnapshot, PregnancyChanceLevel } from '../types
 import { MOOD_OPTIONS, PHASE_INFO, SYMPTOM_OPTIONS } from '../utils/constants';
 import { computePregnancyChanceForDate } from '../utils/cycleEngine';
 import { buildPartnerFeedbackUrl } from '../utils/partnerLink';
+import { sendPartnerEvent } from '../utils/partnerRelay';
 import {
   addDays,
   diffDays,
@@ -84,6 +85,20 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
   const [senderName, setSenderName] = useState(snapshot.partnerName || '');
   const [feedbackMsg, setFeedbackMsg] = useState('');
   const [feedbackSent, setFeedbackSent] = useState<string | null>(null);
+  const [sendingFeedback, setSendingFeedback] = useState(false);
+  const viewNotifiedRef = useRef(false);
+
+  useEffect(() => {
+    if (isPreview || !snapshot.channelId || viewNotifiedRef.current) return;
+    viewNotifiedRef.current = true;
+    void sendPartnerEvent(snapshot.channelId, {
+      id: `view-${Date.now()}`,
+      type: 'viewed',
+      partnerName: snapshot.partnerName || 'Your Partner',
+      message: 'Viewed your cycle',
+      viewedAt: new Date().toISOString(),
+    });
+  }, [isPreview, snapshot.channelId, snapshot.partnerName]);
 
   const periodSet = useMemo(() => new Set(snapshot.periodDates), [snapshot.periodDates]);
 
@@ -198,11 +213,13 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
   const handleSendCaringFeedback = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = feedbackMsg.trim();
-    if (!trimmed) return;
+    if (!trimmed || sendingFeedback) return;
 
+    setSendingFeedback(true);
     const partnerLabel = senderName.trim() || 'Your Partner';
     const feedbackItem: PartnerFeedback = {
       id: `fb-${Date.now()}`,
+      type: 'feedback',
       partnerName: partnerLabel,
       message: trimmed,
       viewedAt: new Date().toISOString(),
@@ -211,35 +228,35 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
 
     onSendFeedback?.(feedbackItem);
 
+    if (isPreview) {
+      setFeedbackSent(`Caring note added to ${snapshot.name}'s Care inbox!`);
+      setFeedbackMsg('');
+      setSendingFeedback(false);
+      return;
+    }
+
+    const delivered = snapshot.channelId
+      ? await sendPartnerEvent(snapshot.channelId, feedbackItem)
+      : false;
+
+    if (delivered) {
+      setFeedbackSent(`Delivered automatically to ${snapshot.name}!`);
+      setFeedbackMsg('');
+      setSendingFeedback(false);
+      return;
+    }
+
+    // Fallback if offline/blocked
     const fbUrl = buildPartnerFeedbackUrl(partnerLabel, trimmed);
     const shareText = `${partnerLabel} viewed your HerFlow cycle and sent a caring note: "${trimmed}"`;
-
-    if (!isPreview && navigator.share) {
-      try {
-        await navigator.share({
-          title: 'HerFlow Caring Note',
-          text: shareText,
-          url: fbUrl,
-        });
-        setFeedbackSent('Caring note sent! She will see it when she opens your reply.');
-        setFeedbackMsg('');
-        return;
-      } catch {
-        // Fallback to clipboard
-      }
-    }
-
-    if (!isPreview) {
-      try {
-        await navigator.clipboard.writeText(`${shareText}\n${fbUrl}`);
-        setFeedbackSent('Caring note & link copied! Paste it in chat to notify her.');
-      } catch {
-        setFeedbackSent('Caring note saved!');
-      }
-    } else {
-      setFeedbackSent('Caring note added to your HerFlow inbox!');
+    try {
+      await navigator.clipboard.writeText(`${shareText}\n${fbUrl}`);
+      setFeedbackSent('Offline fallback: caring note copied to clipboard.');
+    } catch {
+      setFeedbackSent('Caring note saved!');
     }
     setFeedbackMsg('');
+    setSendingFeedback(false);
   };
 
   return (
@@ -643,12 +660,12 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
             </div>
             <button
               type="submit"
-              disabled={!feedbackMsg.trim()}
+              disabled={!feedbackMsg.trim() || sendingFeedback}
               className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white shadow-xs hover:opacity-95 disabled:opacity-50 transition-opacity cursor-pointer"
               style={{ backgroundColor: 'var(--accent-rose)' }}
             >
               <Send className="w-3.5 h-3.5" />
-              Send Caring Feedback
+              {sendingFeedback ? 'Delivering...' : 'Send Caring Feedback'}
             </button>
           </form>
         </section>

@@ -39,14 +39,29 @@ export function saveLogs(logs: Record<string, DailyLog>): void {
   localStorage.setItem(LOGS_STORAGE_KEY, JSON.stringify(logs));
 }
 
+export function generateChannelId(): string {
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let out = 'hf-';
+  for (let i = 0; i < 10; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
 export function loadSettings(): UserSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
-    if (!raw) return DEFAULT_SETTINGS;
+    if (!raw) {
+      return { ...DEFAULT_SETTINGS, partnerChannelId: generateChannelId() };
+    }
     const parsed = JSON.parse(raw);
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    const merged = { ...DEFAULT_SETTINGS, ...parsed };
+    if (!merged.partnerChannelId) {
+      merged.partnerChannelId = generateChannelId();
+    }
+    return merged;
   } catch {
-    return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS, partnerChannelId: generateChannelId() };
   }
 }
 
