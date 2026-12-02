@@ -1,0 +1,386 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  BarChart2,
+  CalendarDays,
+  Lock,
+  Moon,
+  Settings,
+  Sparkles,
+  Sun,
+} from 'lucide-react';
+import { CalendarView } from './components/CalendarView';
+import { DailyLogModal } from './components/DailyLogModal';
+import { DashboardView } from './components/DashboardView';
+import { InsightsView } from './components/InsightsView';
+import { OnboardingFlow } from './components/OnboardingFlow';
+import { PinLockScreen } from './components/PinLockScreen';
+import { SettingsView } from './components/SettingsView';
+import { SplashScreen } from './components/SplashScreen';
+import { AppTab, DailyLog, UserSettings } from './types/cycle';
+import { analyzeCycles } from './utils/cycleEngine';
+import { addDays, getTodayKey } from './utils/date';
+import {
+  loadLogs,
+  loadSettings,
+  saveLogs,
+  saveSettings,
+} from './utils/storage';
+
+const NAV_ITEMS: { id: AppTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'today', label: 'Today', icon: Sparkles },
+  { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'insights', label: 'Insights', icon: BarChart2 },
+  { id: 'settings', label: 'Settings', icon: Settings },
+];
+
+export function App() {
+  const [logs, setLogs] = useState<Record<string, DailyLog>>(() => loadLogs());
+  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
+  const [activeTab, setActiveTab] = useState<AppTab>('today');
+  const [editingDateKey, setEditingDateKey] = useState<string | null>(null);
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const [unlocked, setUnlocked] = useState<boolean>(() => loadSettings().pinHash === null);
+
+  const todayKey = getTodayKey();
+
+  useEffect(() => {
+    saveLogs(logs);
+  }, [logs]);
+
+  useEffect(() => {
+    saveSettings(settings);
+    const root = document.documentElement;
+    if (settings.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [settings]);
+
+  const analysis = useMemo(
+    () => analyzeCycles(logs, settings, todayKey),
+    [logs, settings, todayKey]
+  );
+
+  const handleSaveLog = (log: DailyLog) => {
+    setLogs((prev) => ({
+      ...prev,
+      [log.date]: log,
+    }));
+    setEditingDateKey(null);
+  };
+
+  const handleDeleteLog = (dateKey: string) => {
+    setLogs((prev) => {
+      const next = { ...prev };
+      delete next[dateKey];
+      return next;
+    });
+    setEditingDateKey(null);
+  };
+
+  const handleQuickTogglePeriodToday = () => {
+    setLogs((prev) => {
+      const existing = prev[todayKey];
+      const currentlyHasFlow =
+        existing &&
+        (existing.flow === 'light' ||
+          existing.flow === 'medium' ||
+          existing.flow === 'heavy');
+
+      if (currentlyHasFlow) {
+        const updated: DailyLog = {
+          ...existing,
+          flow: 'none',
+          updatedAt: new Date().toISOString(),
+        };
+        return { ...prev, [todayKey]: updated };
+      }
+
+      const updated: DailyLog = existing
+        ? { ...existing, flow: 'medium', updatedAt: new Date().toISOString() }
+        : {
+            date: todayKey,
+            flow: 'medium',
+            symptoms: [],
+            moods: [],
+            painLevel: 0,
+            energyLevel: 3,
+            notes: '',
+            updatedAt: new Date().toISOString(),
+          };
+      return { ...prev, [todayKey]: updated };
+    });
+  };
+
+  const handleUpdateSettings = (partial: Partial<UserSettings>) => {
+    setSettings((prev) => ({ ...prev, ...partial }));
+  };
+
+  const handleOnboardingComplete = ({
+    settings: newSettings,
+    lastPeriodStart,
+  }: {
+    settings: Partial<UserSettings>;
+    lastPeriodStart?: string;
+  }) => {
+    const mergedSettings = { ...settings, ...newSettings };
+    setSettings(mergedSettings);
+
+    if (lastPeriodStart) {
+      const periodDays = mergedSettings.defaultPeriodLength;
+      const newLogs: Record<string, DailyLog> = {};
+      const nowIso = new Date().toISOString();
+      for (let i = 0; i < periodDays; i++) {
+        const dKey = addDays(lastPeriodStart, i);
+        if (dKey > todayKey) break;
+        newLogs[dKey] = {
+          date: dKey,
+          flow: i === 1 ? 'heavy' : i === 0 || i === 2 ? 'medium' : 'light',
+          symptoms: [],
+          moods: [],
+          painLevel: 0,
+          energyLevel: 3,
+          notes: '',
+          updatedAt: nowIso,
+        };
+      }
+      setLogs((prev) => ({ ...newLogs, ...prev }));
+    }
+  };
+
+  if (showSplash) {
+    return <SplashScreen onComplete={() => setShowSplash(false)} />;
+  }
+
+  if (settings.pinHash && !unlocked) {
+    return (
+      <PinLockScreen
+        expectedHash={settings.pinHash}
+        onUnlock={() => setUnlocked(true)}
+      />
+    );
+  }
+
+  if (!settings.onboardingCompleted) {
+    return (
+      <OnboardingFlow
+        initialSettings={settings}
+        onComplete={handleOnboardingComplete}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col lg:flex-row">
+      {/* Desktop Sidebar */}
+      <aside
+        className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r p-6 justify-between sticky top-0 h-screen"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-soft)',
+        }}
+      >
+        <div className="space-y-8">
+          {/* Brand */}
+          <div className="flex items-center gap-3 px-2">
+            <img src="/icon.svg" alt="Luna logo" className="w-9 h-9 rounded-xl shadow-xs" />
+            <div>
+              <div className="font-display text-xl font-semibold leading-none">Luna</div>
+              <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
+                Cycle &amp; Wellness
+              </div>
+            </div>
+          </div>
+
+          {/* Nav Links */}
+          <nav className="space-y-1.5">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition-all cursor-pointer ${
+                    active ? 'font-semibold shadow-xs' : 'hover:bg-[var(--bg-subtle)]'
+                  }`}
+                  style={
+                    active
+                      ? {
+                          backgroundColor: 'var(--accent-rose-soft)',
+                          color: 'var(--accent-rose)',
+                        }
+                      : undefined
+                  }
+                >
+                  <Icon className="w-4 h-4" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Controls */}
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                handleUpdateSettings({
+                  theme: settings.theme === 'dark' ? 'light' : 'dark',
+                })
+              }
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border text-xs font-medium hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+              style={{ borderColor: 'var(--border-soft)' }}
+            >
+              {settings.theme === 'dark' ? (
+                <>
+                  <Sun className="w-3.5 h-3.5" /> Light
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5" /> Dark
+                </>
+              )}
+            </button>
+
+            {settings.pinHash && (
+              <button
+                type="button"
+                onClick={() => setUnlocked(false)}
+                className="p-2.5 rounded-xl border hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
+                style={{ borderColor: 'var(--border-soft)' }}
+                title="Lock App"
+                aria-label="Lock App"
+              >
+                <Lock className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile Top Bar */}
+      <div
+        className="lg:hidden flex items-center justify-between px-5 py-3.5 border-b sticky top-0 z-30 backdrop-blur-md"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-soft)',
+        }}
+      >
+        <div className="flex items-center gap-2.5">
+          <img src="/icon.svg" alt="Luna logo" className="w-8 h-8 rounded-xl" />
+          <span className="font-display text-lg font-semibold">Luna</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              handleUpdateSettings({
+                theme: settings.theme === 'dark' ? 'light' : 'dark',
+              })
+            }
+            className="p-2 rounded-full hover:bg-[var(--bg-subtle)] cursor-pointer"
+            aria-label="Toggle theme"
+          >
+            {settings.theme === 'dark' ? (
+              <Sun className="w-4 h-4" />
+            ) : (
+              <Moon className="w-4 h-4" />
+            )}
+          </button>
+          {settings.pinHash && (
+            <button
+              type="button"
+              onClick={() => setUnlocked(false)}
+              className="p-2 rounded-full hover:bg-[var(--bg-subtle)] cursor-pointer"
+              aria-label="Lock App"
+            >
+              <Lock className="w-4 h-4" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8 pb-24 lg:pb-10 max-w-6xl w-full mx-auto">
+        {activeTab === 'today' && (
+          <DashboardView
+            todayKey={todayKey}
+            logs={logs}
+            analysis={analysis}
+            settings={settings}
+            onOpenLogModal={(dateKey) => setEditingDateKey(dateKey)}
+            onQuickTogglePeriodToday={handleQuickTogglePeriodToday}
+          />
+        )}
+
+        {activeTab === 'calendar' && (
+          <CalendarView
+            todayKey={todayKey}
+            logs={logs}
+            analysis={analysis}
+            settings={settings}
+            onSelectDate={(dateKey) => setEditingDateKey(dateKey)}
+          />
+        )}
+
+        {activeTab === 'insights' && (
+          <InsightsView logs={logs} analysis={analysis} settings={settings} />
+        )}
+
+        {activeTab === 'settings' && (
+          <SettingsView
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+          />
+        )}
+      </main>
+
+      {/* Mobile Bottom Nav */}
+      <nav
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t grid grid-cols-4 px-2 py-1.5 backdrop-blur-md"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-soft)',
+        }}
+      >
+        {NAV_ITEMS.map((item) => {
+          const Icon = item.icon;
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className="flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium cursor-pointer"
+              style={{
+                color: active ? 'var(--accent-rose)' : 'var(--text-secondary)',
+              }}
+            >
+              <Icon className="w-4 h-4 mb-0.5" />
+              {item.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Daily Log Modal */}
+      {editingDateKey && (
+        <DailyLogModal
+          dateKey={editingDateKey}
+          existingLog={logs[editingDateKey]}
+          settings={settings}
+          onSave={handleSaveLog}
+          onDelete={handleDeleteLog}
+          onClose={() => setEditingDateKey(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;

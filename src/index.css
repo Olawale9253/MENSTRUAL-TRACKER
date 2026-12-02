@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+}
+
+:root {
+  --bg-page: #faf6f3;
+  --bg-card: #ffffff;
+  --bg-subtle: #f3ece7;
+  --text-primary: #241b1e;
+  --text-secondary: #6b5b60;
+  --border-soft: #e8ded7;
+  --accent-rose: #c86457;
+  --accent-rose-soft: #f9e8e5;
+  --accent-sage: #5b8a72;
+  --accent-sage-soft: #e7f1ec;
+  --accent-amber: #d49a45;
+  --accent-amber-soft: #fbf2e1;
+  --accent-plum: #7c6a96;
+  --accent-plum-soft: #efeaf5;
+}
+
+.dark {
+  --bg-page: #181215;
+  --bg-card: #221a1e;
+  --bg-subtle: #2c2227;
+  --text-primary: #f6efec;
+  --text-secondary: #b5a4ab;
+  --border-soft: #382b31;
+  --accent-rose: #e07b6d;
+  --accent-rose-soft: #3b2224;
+  --accent-sage: #7ab093;
+  --accent-sage-soft: #1f3329;
+  --accent-amber: #e2ae5c;
+  --accent-amber-soft: #362b1c;
+  --accent-plum: #a492be;
+  --accent-plum-soft: #2e263a;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.font-display {
+  font-family: var(--font-serif);
+}
+
+@keyframes luna-pop-bounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) translateY(24px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.08) translateY(-8px);
+  }
+  75% {
+    transform: scale(0.96) translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes luna-pulse-ring {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+@keyframes luna-float-drop {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.02);
+  }
+}
+
+@keyframes luna-ripple-out {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes luna-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-luna-pop {
+  animation: luna-pop-bounce 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-luna-ring {
+  animation: luna-pulse-ring 2.8s ease-in-out infinite;
+}
+
+.animate-luna-ripple {
+  animation: luna-ripple-out 2.4s ease-out infinite;
+}
+
+.animate-luna-drop {
+  animation: luna-float-drop 2.8s ease-in-out infinite;
+}
+
+.animate-luna-fade-up {
+  animation: luna-fade-up 0.65s ease-out 0.25s both;
+}
