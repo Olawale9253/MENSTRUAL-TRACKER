@@ -20,7 +20,22 @@ export const DEFAULT_SETTINGS: UserSettings = {
   pinHash: null,
   onboardingCompleted: false,
   trackingGoals: [],
+  partnerName: '',
+  partnerCode: '',
+  partnerSharePhase: true,
+  partnerShareMood: true,
+  periodReminderDays: 2,
+  dailyCheckInReminder: false,
+  dailyReminderTime: '20:00',
 };
+
+export const SELF_CARE_OPTIONS: { id: string; label: string }[] = [
+  { id: 'warm_tea', label: 'Warm Tea' },
+  { id: 'vitamins', label: 'Vitamins / Iron' },
+  { id: 'heating_pad', label: 'Warm Compress' },
+  { id: 'walk', label: 'Fresh Air Walk' },
+  { id: 'early_sleep', label: 'Early Rest' },
+];
 
 export const FLOW_OPTIONS: {
   value: FlowIntensity;
@@ -72,7 +87,7 @@ export const PHASE_INFO: Record<CyclePhase, PhaseInfo> = {
     phase: 'menstrual',
     label: 'Period Days',
     discreetLabel: 'Rest & Reset',
-    shortDescription: 'Your body is shedding and renewing—a natural time to slow down.',
+    shortDescription: 'Your body is shedding and renewing, a natural time to slow down.',
     hormoneSummary: 'Your energy is naturally quieter right now, so extra rest and warmth go a long way.',
     selfCareTip: 'Give yourself permission to rest, use a warm compress, and keep plans light.',
     movementTip: 'Gentle walks, light stretching, or slow yoga.',

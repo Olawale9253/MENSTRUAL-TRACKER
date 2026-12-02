@@ -11,7 +11,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { UserSettings } from '../types/cycle';
-import { getTodayKey } from '../utils/date';
+import { formatLongDate, getTodayKey } from '../utils/date';
 
 interface OnboardingResult {
   settings: Partial<UserSettings>;
@@ -173,8 +173,8 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 {displayName ? `Hello, ${displayName}` : 'Designed with grace, for you.'}
               </h1>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Every woman carries a quiet, extraordinary strength. Luna is your private
-                space—crafted to honor your body&apos;s natural rhythm with gentleness and
+                Every woman carries a quiet, extraordinary strength. Luna is your gentle
+                companion, crafted to honor your body&apos;s natural rhythm with warmth and
                 respect.
               </p>
             </div>
@@ -232,17 +232,34 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                   When did your most recent period begin? (optional)
                 </label>
-                <input
-                  type="date"
-                  max={todayKey}
-                  value={lastPeriodStart}
-                  onChange={(e) => setLastPeriodStart(e.target.value)}
-                  className="w-full px-4 py-3 rounded-2xl border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"
+                <div
+                  className="relative w-full rounded-2xl border px-4 py-3 flex items-center justify-between gap-2 overflow-hidden"
                   style={{
                     backgroundColor: 'var(--bg-subtle)',
                     borderColor: 'var(--border-soft)',
                   }}
-                />
+                >
+                  <span
+                    className={`text-sm truncate ${
+                      lastPeriodStart
+                        ? 'font-medium text-[var(--text-primary)]'
+                        : 'text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {lastPeriodStart
+                      ? formatLongDate(lastPeriodStart)
+                      : 'Tap to choose a date'}
+                  </span>
+                  <CalendarHeart className="w-4 h-4 shrink-0 text-[var(--accent-rose)]" />
+                  <input
+                    type="date"
+                    max={todayKey}
+                    value={lastPeriodStart}
+                    onChange={(e) => setLastPeriodStart(e.target.value)}
+                    aria-label="When did your most recent period begin?"
+                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                  />
+                </div>
               </div>
 
               <div>

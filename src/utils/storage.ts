@@ -186,7 +186,7 @@ export function generateSampleLogs(todayKey: string = getTodayKey()): Record<str
         painLevel: dayIdx <= 1 ? 3 : 1,
         energyLevel: dayIdx <= 1 ? 2 : 3,
         sleepHours: dayIdx <= 1 ? 7.5 : 8,
-        notes: dayIdx === 0 ? 'Cycle started — took it easy with warm tea.' : '',
+        notes: dayIdx === 0 ? 'Cycle started, took it easy with warm tea.' : '',
         updatedAt: nowIso,
       };
     });

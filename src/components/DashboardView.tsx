@@ -1,8 +1,11 @@
 import React from 'react';
 import {
   Activity,
+  Bell,
   CalendarPlus,
+  Check,
   Droplets,
+  GlassWater,
   Leaf,
   Plus,
   Sparkles,
@@ -10,7 +13,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { CycleAnalysis, DailyLog, UserSettings } from '../types/cycle';
-import { PHASE_INFO } from '../utils/constants';
+import { PHASE_INFO, SELF_CARE_OPTIONS } from '../utils/constants';
 import { addDays, formatLongDate, formatShortDate, parseDateKey } from '../utils/date';
 import { CycleRing } from './CycleRing';
 
@@ -21,6 +24,7 @@ interface DashboardViewProps {
   settings: UserSettings;
   onOpenLogModal: (dateKey: string) => void;
   onQuickTogglePeriodToday: () => void;
+  onUpdateTodayWellness: (patch: { waterGlasses?: number; selfCare?: string[] }) => void;
 }
 
 export const DashboardView: React.FC<DashboardViewProps> = ({
@@ -30,6 +34,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   settings,
   onOpenLogModal,
   onQuickTogglePeriodToday,
+  onUpdateTodayWellness,
 }) => {
   const todayLog = logs[todayKey];
   const phaseInfo = analysis.currentPhase ? PHASE_INFO[analysis.currentPhase] : null;
@@ -43,8 +48,47 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
     return settings.name.trim() ? `${base}, ${settings.name.trim()}` : base;
   };
 
+  const showPeriodReminder =
+    !analysis.isOnPeriodToday &&
+    settings.periodReminderDays > 0 &&
+    analysis.daysUntilNextPeriod !== null &&
+    analysis.daysUntilNextPeriod >= 0 &&
+    analysis.daysUntilNextPeriod <= settings.periodReminderDays;
+
+  const waterGlasses = todayLog?.waterGlasses ?? 0;
+  const selfCareDone = todayLog?.selfCare ?? [];
+
+  const toggleSelfCare = (id: string) => {
+    const next = selfCareDone.includes(id)
+      ? selfCareDone.filter((x) => x !== id)
+      : [...selfCareDone, id];
+    onUpdateTodayWellness({ selfCare: next });
+  };
+
   return (
     <div className="space-y-6">
+      {/* Gentle Cycle Reminder Banner */}
+      {showPeriodReminder && (
+        <div
+          className="rounded-3xl border p-4 flex items-center gap-3"
+          style={{
+            backgroundColor: 'var(--accent-plum-soft)',
+            borderColor: 'var(--accent-plum)',
+          }}
+        >
+          <Bell className="w-5 h-5 shrink-0 text-[var(--accent-plum)]" />
+          <p className="text-xs sm:text-sm font-medium">
+            {analysis.daysUntilNextPeriod === 0
+              ? settings.discreetMode
+                ? 'Cycle reminder: Your next phase may begin today.'
+                : 'Gentle reminder: Your period is expected today. Take extra care of yourself.'
+              : settings.discreetMode
+                ? `Cycle reminder: Next phase expected in ${analysis.daysUntilNextPeriod} day${analysis.daysUntilNextPeriod === 1 ? '' : 's'}.`
+                : `Gentle reminder: Your period is expected in ${analysis.daysUntilNextPeriod} day${analysis.daysUntilNextPeriod === 1 ? '' : 's'}.`}
+          </p>
+        </div>
+      )}
+
       {/* Greeting Header */}
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
@@ -217,7 +261,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       {settings.discreetMode ? 'Next Cycle Start' : 'Next Predicted Period'}
                     </div>
                     <div className="text-sm font-semibold truncate">
-                      {nextPrediction ? formatShortDate(nextPrediction.periodStart) : '—'}
+                      {nextPrediction ? formatShortDate(nextPrediction.periodStart) : 'Not set yet'}
                     </div>
                   </div>
                 </div>
@@ -249,10 +293,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       </div>
                       <div className="text-sm font-semibold truncate">
                         {nextPrediction
-                          ? `${formatShortDate(nextPrediction.fertileStart)} – ${formatShortDate(
+                          ? `${formatShortDate(nextPrediction.fertileStart)} to ${formatShortDate(
                               nextPrediction.fertileEnd
                             )}`
-                          : '—'}
+                          : 'Not set yet'}
                       </div>
                     </div>
                   </div>
@@ -356,6 +400,87 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Daily Hydration & Self-Care */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div
+          className="rounded-3xl border p-5 sm:p-6 space-y-4"
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <GlassWater className="w-4 h-4 text-[var(--accent-sage)]" />
+              <h2 className="font-display text-lg font-medium">Daily Hydration</h2>
+            </div>
+            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+              {waterGlasses} / 8 glasses
+            </span>
+          </div>
+
+          <div className="grid grid-cols-8 gap-1.5">
+            {Array.from({ length: 8 }).map((_, idx) => {
+              const filled = idx < waterGlasses;
+              return (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() =>
+                    onUpdateTodayWellness({
+                      waterGlasses: idx + 1 === waterGlasses ? idx : idx + 1,
+                    })
+                  }
+                  className="h-9 rounded-xl border flex items-center justify-center transition-all cursor-pointer"
+                  style={{
+                    backgroundColor: filled
+                      ? 'var(--accent-sage-soft)'
+                      : 'var(--bg-subtle)',
+                    borderColor: filled ? 'var(--accent-sage)' : 'var(--border-soft)',
+                    color: filled ? 'var(--accent-sage)' : 'var(--text-secondary)',
+                  }}
+                  aria-label={`Set water intake to ${idx + 1} glasses`}
+                >
+                  <Droplets className="w-3.5 h-3.5" />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          className="rounded-3xl border p-5 sm:p-6 space-y-4"
+          style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
+        >
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-[var(--accent-rose)]" />
+            <h2 className="font-display text-lg font-medium">Today&apos;s Self-Care</h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {SELF_CARE_OPTIONS.map((item) => {
+              const active = selfCareDone.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => toggleSelfCare(item.id)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer flex items-center gap-1.5 ${
+                    active ? 'text-white border-transparent' : ''
+                  }`}
+                  style={{
+                    backgroundColor: active
+                      ? 'var(--accent-rose)'
+                      : 'var(--bg-subtle)',
+                    borderColor: active ? 'transparent' : 'var(--border-soft)',
+                  }}
+                >
+                  {active && <Check className="w-3 h-3" />}
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
 
       {/* Phase Wellness Guide */}
       {phaseInfo && (

@@ -26,7 +26,7 @@ export type MoodId =
 
 export type CyclePhase = 'menstrual' | 'follicular' | 'ovulation' | 'luteal';
 
-export type AppTab = 'today' | 'calendar' | 'insights' | 'settings';
+export type AppTab = 'today' | 'calendar' | 'insights' | 'care' | 'settings';
 
 export interface DailyLog {
   /** Local date key in YYYY-MM-DD format */
@@ -44,6 +44,8 @@ export interface DailyLog {
   bbtCelsius?: number;
   cervicalMucus?: CervicalMucus;
   intimacy?: boolean;
+  waterGlasses?: number;
+  selfCare?: string[];
   notes: string;
   updatedAt: string;
 }
@@ -112,6 +114,13 @@ export interface UserSettings {
   pinHash: string | null;
   onboardingCompleted: boolean;
   trackingGoals: string[];
+  partnerName: string;
+  partnerCode: string;
+  partnerSharePhase: boolean;
+  partnerShareMood: boolean;
+  periodReminderDays: number;
+  dailyCheckInReminder: boolean;
+  dailyReminderTime: string;
 }
 
 export interface AppDataExport {

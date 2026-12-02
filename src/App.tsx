@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart2,
   CalendarDays,
+  HeartHandshake,
   Lock,
   Moon,
   Settings,
@@ -9,6 +10,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { CalendarView } from './components/CalendarView';
+import { CareView } from './components/CareView';
 import { DailyLogModal } from './components/DailyLogModal';
 import { DashboardView } from './components/DashboardView';
 import { InsightsView } from './components/InsightsView';
@@ -30,6 +32,7 @@ const NAV_ITEMS: { id: AppTab; label: string; icon: React.ComponentType<{ classN
   { id: 'today', label: 'Today', icon: Sparkles },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
   { id: 'insights', label: 'Insights', icon: BarChart2 },
+  { id: 'care', label: 'Care', icon: HeartHandshake },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -115,6 +118,33 @@ export function App() {
 
   const handleUpdateSettings = (partial: Partial<UserSettings>) => {
     setSettings((prev) => ({ ...prev, ...partial }));
+  };
+
+  const handleUpdateTodayWellness = (patch: {
+    waterGlasses?: number;
+    selfCare?: string[];
+  }) => {
+    setLogs((prev) => {
+      const existing = prev[todayKey];
+      const base: DailyLog = existing ?? {
+        date: todayKey,
+        flow: 'none',
+        symptoms: [],
+        moods: [],
+        painLevel: 0,
+        energyLevel: 3,
+        notes: '',
+        updatedAt: new Date().toISOString(),
+      };
+      return {
+        ...prev,
+        [todayKey]: {
+          ...base,
+          ...patch,
+          updatedAt: new Date().toISOString(),
+        },
+      };
+    });
   };
 
   const handleOnboardingComplete = ({
@@ -315,6 +345,7 @@ export function App() {
             settings={settings}
             onOpenLogModal={(dateKey) => setEditingDateKey(dateKey)}
             onQuickTogglePeriodToday={handleQuickTogglePeriodToday}
+            onUpdateTodayWellness={handleUpdateTodayWellness}
           />
         )}
 
@@ -332,6 +363,15 @@ export function App() {
           <InsightsView logs={logs} analysis={analysis} settings={settings} />
         )}
 
+        {activeTab === 'care' && (
+          <CareView
+            todayLog={logs[todayKey]}
+            analysis={analysis}
+            settings={settings}
+            onUpdateSettings={handleUpdateSettings}
+          />
+        )}
+
         {activeTab === 'settings' && (
           <SettingsView
             settings={settings}
@@ -342,7 +382,7 @@ export function App() {
 
       {/* Mobile Bottom Nav */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t grid grid-cols-4 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t grid grid-cols-5 px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-soft)',
