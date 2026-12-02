@@ -134,19 +134,44 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
   const supportTips: string[] = [];
   if (snapshot.symptoms?.includes('cramps') || snapshot.symptoms?.includes('backache')) {
     supportTips.push(
-      'She logged physical discomfort today. Offer a warm heating pad, herbal tea, and take chores or dinner off her plate.'
+      'She is experiencing physical discomfort today. Bring her a warm heating pad, ginger or chamomile tea, and take dinner or chores off her plate.'
     );
   }
-  if (snapshot.symptoms?.includes('fatigue')) {
+  if (snapshot.symptoms?.includes('fatigue') || (snapshot.energy !== undefined && snapshot.energy <= 2)) {
     supportTips.push(
-      'Her energy is low today. Encourage a cozy, low-pressure evening and extra rest.'
+      'Her energy is low today. Offer a cozy, low-pressure evening together and handle small errands for her.'
     );
   }
-  if (phaseInfo) {
-    supportTips.push(phaseInfo.selfCareTip);
-  } else {
+  if (snapshot.symptoms?.includes('cravings')) {
     supportTips.push(
-      'A thoughtful check-in text, a warm drink, and gentle patience always mean a lot.'
+      'Surprise her with her favorite comfort snack or dark chocolate.'
+    );
+  }
+  if (snapshot.moods?.includes('anxious') || snapshot.moods?.includes('sensitive') || snapshot.moods?.includes('irritable')) {
+    supportTips.push(
+      'She may be feeling a little extra sensitive today. Listen with patience, offer a warm hug, and keep things calm.'
+    );
+  }
+
+  if (snapshot.phase === 'menstrual') {
+    supportTips.push(
+      `${snapshot.name} is on her period right now. Prioritize her comfort with warmth, gentle affection, and plenty of time to rest.`
+    );
+  } else if (snapshot.phase === 'follicular') {
+    supportTips.push(
+      `${snapshot.name}'s energy is rising! It's a great time to plan a fun date, go for a walk together, or cheer on her plans.`
+    );
+  } else if (snapshot.phase === 'ovulation') {
+    supportTips.push(
+      `${snapshot.name} is in her peak glow days. Compliment her, plan a lively evening together, and enjoy her upbeat energy.`
+    );
+  } else if (snapshot.phase === 'luteal') {
+    supportTips.push(
+      `${snapshot.name} is in her wind-down days before her next period. Be extra gentle, help protect her evening rest, and keep stress low.`
+    );
+  } else if (supportTips.length === 0) {
+    supportTips.push(
+      'Send a thoughtful check-in message, bring her a warm drink, and let her know you appreciate her.'
     );
   }
 
