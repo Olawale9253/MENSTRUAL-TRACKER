@@ -69,7 +69,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </label>
             <input
               type="text"
-              placeholder="e.g. Elena"
+              placeholder="e.g. Angel"
               value={settings.name}
               onChange={(e) => onUpdateSettings({ name: e.target.value })}
               className="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"

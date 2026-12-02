@@ -134,10 +134,6 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           Luna
         </h1>
       </div>
-
-      <span className="mt-12 text-[11px] uppercase tracking-[0.22em] text-[#C8A39D]/75">
-        Tap anywhere to enter
-      </span>
     </div>
   );
 };

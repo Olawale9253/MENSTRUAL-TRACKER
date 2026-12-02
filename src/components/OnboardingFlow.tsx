@@ -170,12 +170,11 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 Welcome to Your Sanctuary
               </p>
               <h1 className="font-display text-3xl font-medium tracking-tight">
-                {displayName ? `Hello, ${displayName}` : 'Designed with grace, for you.'}
+                {displayName ? `Welcome, ${displayName}` : 'Welcome, Angel'}
               </h1>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Every woman carries a quiet, extraordinary strength. Luna is your gentle
-                companion, crafted to honor your body&apos;s natural rhythm with warmth and
-                respect.
+                Your radiant, personal sanctuary awaits. Step into a space crafted to
+                cherish your rhythm, comfort, and beauty every single day.
               </p>
             </div>
 
@@ -185,7 +184,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               </label>
               <input
                 type="text"
-                placeholder="Enter your first name or nickname"
+                placeholder="Enter your sweet name or nickname"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 autoFocus
