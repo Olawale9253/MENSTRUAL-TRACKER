@@ -6,6 +6,7 @@ import {
   FlowIntensity,
   MoodId,
   PredictedWindow,
+  PregnancyChanceLevel,
   SymptomId,
   UserSettings,
 } from '../types/cycle';
@@ -267,6 +268,18 @@ export function analyzeCycles(
   const daysUntilNextPeriod =
     predictions.length > 0 ? diffDays(todayKey, predictions[0].periodStart) : null;
 
+  const todayLog = logs[todayKey];
+  const pregnancyChance = computePregnancyChanceForDate(
+    todayKey,
+    {
+      predictedPeriodDates,
+      predictedFertileDates,
+      predictedOvulationDates,
+      isOnPeriod: isOnPeriodToday,
+      log: todayLog,
+    }
+  );
+
   return {
     episodes,
     currentCycleStart,
@@ -277,12 +290,56 @@ export function analyzeCycles(
     cycleVariationDays,
     regularityLabel,
     currentPhase,
+    pregnancyChance,
     daysUntilNextPeriod,
     predictions,
     predictedPeriodDates,
     predictedFertileDates,
     predictedOvulationDates,
   };
+}
+
+export function computePregnancyChanceForDate(
+  dateKey: string,
+  ctx: {
+    predictedPeriodDates: Set<string>;
+    predictedFertileDates: Set<string>;
+    predictedOvulationDates: Set<string>;
+    isOnPeriod?: boolean;
+    log?: DailyLog;
+  }
+): PregnancyChanceLevel {
+  const hasBleeding =
+    ctx.isOnPeriod || (ctx.log ? BLEEDING_FLOWS.has(ctx.log.flow) : false);
+  if (hasBleeding || ctx.predictedPeriodDates.has(dateKey)) {
+    return 'Low';
+  }
+
+  if (ctx.log?.cervicalMucus === 'egg_white' || ctx.log?.cervicalMucus === 'watery') {
+    return 'Peak';
+  }
+
+  if (ctx.predictedOvulationDates.has(dateKey)) {
+    return 'Peak';
+  }
+
+  // Check if 1 day before any predicted ovulation date
+  const nextDay = addDays(dateKey, 1);
+  if (ctx.predictedOvulationDates.has(nextDay)) {
+    return 'Peak';
+  }
+
+  if (ctx.predictedFertileDates.has(dateKey)) {
+    // 2 days before or 1 day after ovulation -> High; earlier in fertile window -> Medium
+    const twoDaysLater = addDays(dateKey, 2);
+    const prevDay = addDays(dateKey, -1);
+    if (ctx.predictedOvulationDates.has(twoDaysLater) || ctx.predictedOvulationDates.has(prevDay)) {
+      return 'High';
+    }
+    return 'Medium';
+  }
+
+  return 'Low';
 }
 
 export interface PhaseSymptomSummary {

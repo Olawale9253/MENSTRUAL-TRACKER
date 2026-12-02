@@ -15,12 +15,17 @@ import { DailyLogModal } from './components/DailyLogModal';
 import { DashboardView } from './components/DashboardView';
 import { InsightsView } from './components/InsightsView';
 import { OnboardingFlow } from './components/OnboardingFlow';
+import { PartnerView } from './components/PartnerView';
 import { PinLockScreen } from './components/PinLockScreen';
 import { SettingsView } from './components/SettingsView';
 import { SplashScreen } from './components/SplashScreen';
-import { AppTab, DailyLog, UserSettings } from './types/cycle';
+import { AppTab, DailyLog, PartnerSnapshot, UserSettings } from './types/cycle';
 import { analyzeCycles } from './utils/cycleEngine';
 import { addDays, getTodayKey } from './utils/date';
+import {
+  buildPartnerSnapshot,
+  parsePartnerSnapshotFromUrl,
+} from './utils/partnerLink';
 import {
   loadLogs,
   loadSettings,
@@ -43,6 +48,10 @@ export function App() {
   const [editingDateKey, setEditingDateKey] = useState<string | null>(null);
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const [unlocked, setUnlocked] = useState<boolean>(() => loadSettings().pinHash === null);
+  const [urlPartnerSnapshot, setUrlPartnerSnapshot] = useState<PartnerSnapshot | null>(
+    () => parsePartnerSnapshotFromUrl()
+  );
+  const [previewPartner, setPreviewPartner] = useState<boolean>(false);
 
   const todayKey = getTodayKey();
 
@@ -181,6 +190,31 @@ export function App() {
 
   if (showSplash) {
     return <SplashScreen onComplete={() => setShowSplash(false)} />;
+  }
+
+  if (urlPartnerSnapshot) {
+    return (
+      <PartnerView
+        snapshot={urlPartnerSnapshot}
+        onExit={() => {
+          setUrlPartnerSnapshot(null);
+          if (typeof window !== 'undefined') {
+            window.history.replaceState({}, '', window.location.pathname);
+          }
+        }}
+      />
+    );
+  }
+
+  if (previewPartner) {
+    const snapshot = buildPartnerSnapshot(logs, analysis, settings, todayKey);
+    return (
+      <PartnerView
+        snapshot={snapshot}
+        isPreview
+        onExit={() => setPreviewPartner(false)}
+      />
+    );
   }
 
   if (settings.pinHash && !unlocked) {
@@ -365,10 +399,12 @@ export function App() {
 
         {activeTab === 'care' && (
           <CareView
-            todayLog={logs[todayKey]}
+            todayKey={todayKey}
+            logs={logs}
             analysis={analysis}
             settings={settings}
             onUpdateSettings={handleUpdateSettings}
+            onPreviewPartnerView={() => setPreviewPartner(true)}
           />
         )}
 

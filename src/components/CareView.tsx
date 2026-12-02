@@ -1,114 +1,77 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Bell,
   BellRing,
   Check,
   Copy,
+  Eye,
   HeartHandshake,
-  RefreshCw,
+  Link2,
   Share2,
-  Sparkles,
 } from 'lucide-react';
 import { CycleAnalysis, DailyLog, UserSettings } from '../types/cycle';
-import { MOOD_OPTIONS, PHASE_INFO } from '../utils/constants';
+import { buildPartnerShareUrl, buildPartnerSnapshot } from '../utils/partnerLink';
 
 interface CareViewProps {
-  todayLog?: DailyLog;
+  todayKey: string;
+  logs: Record<string, DailyLog>;
   analysis: CycleAnalysis;
   settings: UserSettings;
   onUpdateSettings: (partial: Partial<UserSettings>) => void;
-}
-
-function generatePartnerCode(): string {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 4; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return `LUNA-${code}`;
+  onPreviewPartnerView: () => void;
 }
 
 export const CareView: React.FC<CareViewProps> = ({
-  todayLog,
+  todayKey,
+  logs,
   analysis,
   settings,
   onUpdateSettings,
+  onPreviewPartnerView,
 }) => {
   const [copiedMsg, setCopiedMsg] = useState<string | null>(null);
   const [notifPermission, setNotifPermission] = useState<NotificationPermission>(
     typeof Notification !== 'undefined' ? Notification.permission : 'default'
   );
 
-  const activeCode = settings.partnerCode || 'LUNA-4829';
-  const phaseInfo = analysis.currentPhase ? PHASE_INFO[analysis.currentPhase] : null;
-  const moodLabels = (todayLog?.moods ?? [])
-    .map((id) => MOOD_OPTIONS.find((m) => m.id === id)?.label ?? id)
-    .join(', ');
+  const partnerUrl = useMemo(() => {
+    const snapshot = buildPartnerSnapshot(logs, analysis, settings, todayKey);
+    return buildPartnerShareUrl(snapshot);
+  }, [logs, analysis, settings, todayKey]);
 
   const showToast = (msg: string) => {
     setCopiedMsg(msg);
     setTimeout(() => setCopiedMsg(null), 3000);
   };
 
-  const buildPartnerMessage = () => {
-    const partnerGreeting = settings.partnerName.trim()
-      ? `Hey ${settings.partnerName.trim()}, `
-      : 'Hey love, ';
-    const lines: string[] = [`${partnerGreeting}here is my Luna care update for today:`];
-
-    if (settings.partnerSharePhase && phaseInfo) {
-      const phaseName = settings.discreetMode ? phaseInfo.discreetLabel : phaseInfo.label;
-      lines.push(`Cycle phase: ${phaseName}${analysis.currentCycleDay ? ` (Day ${analysis.currentCycleDay})` : ''}`);
-      lines.push(`What helps right now: ${phaseInfo.selfCareTip}`);
-    }
-
-    if (settings.partnerShareMood && todayLog) {
-      lines.push(`Energy today: ${todayLog.energyLevel}/5`);
-      if (moodLabels) {
-        lines.push(`Mood: ${moodLabels}`);
-      }
-    }
-
-    if (lines.length === 1) {
-      lines.push('Thinking of you today. Sending love!');
-    }
-
-    return lines.join('\n');
-  };
-
-  const handleShareWithPartner = async () => {
-    const message = buildPartnerMessage();
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Luna Care Update',
-          text: message,
-        });
-        return;
-      } catch {
-        // User cancelled or share failed; fall back to clipboard
-      }
-    }
+  const handleCopyLink = async () => {
     try {
-      await navigator.clipboard.writeText(message);
-      showToast('Care update copied to clipboard!');
+      await navigator.clipboard.writeText(partnerUrl);
+      showToast('Partner link copied! Send it to your partner anytime.');
     } catch {
       showToast('Could not copy automatically.');
     }
   };
 
-  const handleCopyCode = async () => {
-    if (!settings.partnerCode) {
-      onUpdateSettings({ partnerCode: activeCode });
+  const handleShareLink = async () => {
+    const partnerGreeting = settings.partnerName.trim()
+      ? `Hey ${settings.partnerName.trim()}, `
+      : 'Hey love, ';
+    const shareText = `${partnerGreeting}open my Luna Partner Link to see my cycle calendar, moods, symptoms, and how to support me today.`;
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Luna Partner Companion',
+          text: shareText,
+          url: partnerUrl,
+        });
+        return;
+      } catch {
+        // Fallback to clipboard
+      }
     }
-    try {
-      await navigator.clipboard.writeText(
-        `Join me on Luna with pairing code: ${activeCode}`
-      );
-      showToast('Pairing code copied!');
-    } catch {
-      showToast('Pairing code ready.');
-    }
+    await handleCopyLink();
   };
 
   const handleEnableNotifications = async () => {
@@ -157,7 +120,7 @@ export const CareView: React.FC<CareViewProps> = ({
         className="rounded-3xl border p-5 sm:p-6 space-y-5"
         style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
       >
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
@@ -169,106 +132,110 @@ export const CareView: React.FC<CareViewProps> = ({
               <HeartHandshake className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-display text-lg font-medium">Partner Pairing</h2>
+              <h2 className="font-display text-lg font-medium">Partner Pairing Link</h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Let someone you trust know how to support you, on your terms.
+                Send your personal link so your partner can open Luna and see your cycle calendar, moods, symptoms, and pregnancy chance.
               </p>
             </div>
           </div>
+
+          <button
+            type="button"
+            onClick={onPreviewPartnerView}
+            className="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full border text-xs font-semibold hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer shrink-0"
+            style={{ borderColor: 'var(--border-soft)' }}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            Preview Partner View
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Partner&apos;s Name
-            </label>
-            <input
-              type="text"
-              placeholder="e.g. Daniel"
-              value={settings.partnerName}
-              onChange={(e) => onUpdateSettings({ partnerName: e.target.value })}
-              className="w-full px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"
-              style={{
-                backgroundColor: 'var(--bg-subtle)',
-                borderColor: 'var(--border-soft)',
-              }}
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-              Your Pairing Code
-            </label>
-            <div className="flex items-center gap-2">
-              <div
-                className="flex-1 px-3.5 py-2.5 rounded-xl border text-sm font-mono font-semibold tracking-wider"
-                style={{
-                  backgroundColor: 'var(--bg-subtle)',
-                  borderColor: 'var(--border-soft)',
-                }}
-              >
-                {activeCode}
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyCode}
-                className="p-2.5 rounded-xl border hover:bg-[var(--bg-subtle)] cursor-pointer"
-                style={{ borderColor: 'var(--border-soft)' }}
-                title="Copy pairing code"
-                aria-label="Copy pairing code"
-              >
-                <Copy className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  onUpdateSettings({ partnerCode: generatePartnerCode() })
-                }
-                className="p-2.5 rounded-xl border hover:bg-[var(--bg-subtle)] cursor-pointer"
-                style={{ borderColor: 'var(--border-soft)' }}
-                title="Generate new code"
-                aria-label="Generate new code"
-              >
-                <RefreshCw className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
+        <div>
+          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
+            Partner&apos;s Name (optional)
+          </label>
+          <input
+            type="text"
+            placeholder="e.g. Daniel"
+            value={settings.partnerName}
+            onChange={(e) => onUpdateSettings({ partnerName: e.target.value })}
+            className="w-full sm:max-w-xs px-3.5 py-2.5 rounded-xl border text-sm focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"
+            style={{
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-soft)',
+            }}
+          />
         </div>
 
         {/* Share Permissions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label
-            className="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer"
-            style={{ backgroundColor: 'var(--bg-subtle)' }}
-          >
-            <span className="text-xs font-medium">Share current phase &amp; care tips</span>
-            <input
-              type="checkbox"
-              checked={settings.partnerSharePhase}
-              onChange={(e) =>
-                onUpdateSettings({ partnerSharePhase: e.target.checked })
-              }
-              className="w-4 h-4 accent-[var(--accent-rose)]"
-            />
-          </label>
+        <div>
+          <div className="text-xs font-semibold text-[var(--text-secondary)] mb-2">
+            Choose what your partner sees when opening your link
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label
+              className="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer"
+              style={{ backgroundColor: 'var(--bg-subtle)' }}
+            >
+              <span className="text-xs font-medium">Cycle calendar &amp; current phase</span>
+              <input
+                type="checkbox"
+                checked={settings.partnerSharePhase}
+                onChange={(e) =>
+                  onUpdateSettings({ partnerSharePhase: e.target.checked })
+                }
+                className="w-4 h-4 accent-[var(--accent-rose)]"
+              />
+            </label>
 
-          <label
-            className="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer"
-            style={{ backgroundColor: 'var(--bg-subtle)' }}
-          >
-            <span className="text-xs font-medium">Share today&apos;s energy &amp; mood</span>
-            <input
-              type="checkbox"
-              checked={settings.partnerShareMood}
-              onChange={(e) =>
-                onUpdateSettings({ partnerShareMood: e.target.checked })
-              }
-              className="w-4 h-4 accent-[var(--accent-rose)]"
-            />
-          </label>
+            <label
+              className="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer"
+              style={{ backgroundColor: 'var(--bg-subtle)' }}
+            >
+              <span className="text-xs font-medium">Pregnancy chance &amp; fertile days</span>
+              <input
+                type="checkbox"
+                checked={settings.partnerSharePregnancy}
+                onChange={(e) =>
+                  onUpdateSettings({ partnerSharePregnancy: e.target.checked })
+                }
+                className="w-4 h-4 accent-[var(--accent-rose)]"
+              />
+            </label>
+
+            <label
+              className="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer"
+              style={{ backgroundColor: 'var(--bg-subtle)' }}
+            >
+              <span className="text-xs font-medium">Today&apos;s moods &amp; energy</span>
+              <input
+                type="checkbox"
+                checked={settings.partnerShareMood}
+                onChange={(e) =>
+                  onUpdateSettings({ partnerShareMood: e.target.checked })
+                }
+                className="w-4 h-4 accent-[var(--accent-rose)]"
+              />
+            </label>
+
+            <label
+              className="flex items-center justify-between p-3.5 rounded-2xl cursor-pointer"
+              style={{ backgroundColor: 'var(--bg-subtle)' }}
+            >
+              <span className="text-xs font-medium">Physical symptoms &amp; care tips</span>
+              <input
+                type="checkbox"
+                checked={settings.partnerShareSymptoms}
+                onChange={(e) =>
+                  onUpdateSettings({ partnerShareSymptoms: e.target.checked })
+                }
+                className="w-4 h-4 accent-[var(--accent-rose)]"
+              />
+            </label>
+          </div>
         </div>
 
-        {/* Live Partner Preview & Share Action */}
+        {/* Shareable Partner Link Box */}
         <div
           className="p-4 rounded-2xl border space-y-3"
           style={{
@@ -277,21 +244,38 @@ export const CareView: React.FC<CareViewProps> = ({
           }}
         >
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-rose)]" />
-            Partner Update Preview
+            <Link2 className="w-3.5 h-3.5 text-[var(--accent-rose)]" />
+            Your Partner Companion Link
           </div>
-          <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-[var(--text-primary)]">
-            {buildPartnerMessage()}
-          </pre>
-          <button
-            type="button"
-            onClick={handleShareWithPartner}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white shadow-xs hover:opacity-95 transition-opacity cursor-pointer"
-            style={{ backgroundColor: 'var(--accent-rose)' }}
+          <div
+            className="px-3 py-2 rounded-xl border text-xs font-mono truncate select-all"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderColor: 'var(--border-soft)',
+            }}
           >
-            <Share2 className="w-3.5 h-3.5" />
-            Send Care Update
-          </button>
+            {partnerUrl}
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={handleShareLink}
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white shadow-xs hover:opacity-95 transition-opacity cursor-pointer"
+              style={{ backgroundColor: 'var(--accent-rose)' }}
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              Send Link to Partner
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-full border text-xs font-semibold hover:bg-[var(--bg-card)] transition-colors cursor-pointer"
+              style={{ borderColor: 'var(--border-soft)' }}
+            >
+              <Copy className="w-3.5 h-3.5" />
+              Copy Link
+            </button>
+          </div>
         </div>
       </section>
 

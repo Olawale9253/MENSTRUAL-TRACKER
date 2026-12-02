@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Activity,
+  Baby,
   Bell,
   CalendarPlus,
   Check,
@@ -305,6 +306,46 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                       Ov. {formatShortDate(nextPrediction.ovulationDate)}
                     </span>
                   )}
+                </div>
+              )}
+
+              {settings.showFertilityPredictions && (
+                <div
+                  className="p-3.5 rounded-2xl flex items-center justify-between gap-2"
+                  style={{ backgroundColor: 'var(--bg-subtle)' }}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center"
+                      style={{
+                        backgroundColor:
+                          analysis.pregnancyChance === 'Peak' || analysis.pregnancyChance === 'High'
+                            ? 'var(--accent-rose-soft)'
+                            : 'var(--accent-sage-soft)',
+                        color:
+                          analysis.pregnancyChance === 'Peak' || analysis.pregnancyChance === 'High'
+                            ? 'var(--accent-rose)'
+                            : 'var(--accent-sage)',
+                      }}
+                    >
+                      <Baby className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs text-[var(--text-secondary)]">
+                        {settings.discreetMode ? 'Vitality Index' : 'Pregnancy Chance Today'}
+                      </div>
+                      <div className="text-sm font-semibold">
+                        {analysis.pregnancyChance}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-xs font-medium text-[var(--text-secondary)] shrink-0">
+                    {analysis.pregnancyChance === 'Peak'
+                      ? 'Peak window'
+                      : analysis.pregnancyChance === 'High' || analysis.pregnancyChance === 'Medium'
+                        ? 'Fertile days'
+                        : 'Low chance'}
+                  </span>
                 </div>
               )}
             </div>

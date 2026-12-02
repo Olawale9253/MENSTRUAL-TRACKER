@@ -26,6 +26,8 @@ export type MoodId =
 
 export type CyclePhase = 'menstrual' | 'follicular' | 'ovulation' | 'luteal';
 
+export type PregnancyChanceLevel = 'Low' | 'Medium' | 'High' | 'Peak';
+
 export type AppTab = 'today' | 'calendar' | 'insights' | 'care' | 'settings';
 
 export interface DailyLog {
@@ -93,6 +95,7 @@ export interface CycleAnalysis {
   cycleVariationDays: number;
   regularityLabel: 'Very Regular' | 'Regular' | 'Variable' | 'Building History';
   currentPhase: CyclePhase | null;
+  pregnancyChance: PregnancyChanceLevel;
   daysUntilNextPeriod: number | null;
   predictions: PredictedWindow[];
   /** Lookup sets for fast calendar rendering */
@@ -118,9 +121,32 @@ export interface UserSettings {
   partnerCode: string;
   partnerSharePhase: boolean;
   partnerShareMood: boolean;
+  partnerShareSymptoms: boolean;
+  partnerSharePregnancy: boolean;
   periodReminderDays: number;
   dailyCheckInReminder: boolean;
   dailyReminderTime: string;
+}
+
+export interface PartnerSnapshot {
+  v: 1;
+  name: string;
+  partnerName: string;
+  avgCycle: number;
+  avgPeriod: number;
+  cycleStart: string | null;
+  cycleDay: number | null;
+  phase: CyclePhase | null;
+  pregnancyChance?: PregnancyChanceLevel;
+  energy?: number;
+  moods?: MoodId[];
+  symptoms?: SymptomId[];
+  periodDates: string[];
+  nextPeriodStart: string | null;
+  fertileStart: string | null;
+  fertileEnd: string | null;
+  ovulationDate: string | null;
+  updatedAt: string;
 }
 
 export interface AppDataExport {

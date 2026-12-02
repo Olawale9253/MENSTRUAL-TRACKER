@@ -24,6 +24,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   partnerCode: '',
   partnerSharePhase: true,
   partnerShareMood: true,
+  partnerShareSymptoms: true,
+  partnerSharePregnancy: true,
   periodReminderDays: 2,
   dailyCheckInReminder: false,
   dailyReminderTime: '20:00',

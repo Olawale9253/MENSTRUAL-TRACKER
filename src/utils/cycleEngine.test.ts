@@ -76,6 +76,7 @@ describe('analyzeCycles', () => {
     expect(analysis.averagePeriodLength).toBe(4);
     expect(analysis.currentCycleDay).toBe(15); // Jan 29 is Day 1 -> Feb 12 is Day 15
     expect(analysis.currentPhase).toBe('ovulation');
+    expect(analysis.pregnancyChance).toBe('Peak');
     expect(analysis.predictions[0].periodStart).toBe('2026-02-26');
     expect(analysis.daysUntilNextPeriod).toBe(14);
   });
