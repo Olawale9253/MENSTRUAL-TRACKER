@@ -114,13 +114,13 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   return (
     <div
-      className={`min-h-screen flex items-center justify-center p-4 sm:p-6 transition-colors ${
+      className={`min-h-[100dvh] flex items-center justify-center p-4 sm:p-6 transition-colors ${
         theme === 'dark' ? 'dark' : ''
       }`}
       style={{ backgroundColor: 'var(--bg-page)', color: 'var(--text-primary)' }}
     >
       <div
-        className="w-full max-w-xl rounded-3xl border shadow-xl p-6 sm:p-10 space-y-7 animate-luna-fade-up"
+        className="w-full max-w-xl rounded-3xl border shadow-xl p-5 sm:p-10 space-y-6 sm:space-y-7 animate-luna-fade-up"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-soft)',

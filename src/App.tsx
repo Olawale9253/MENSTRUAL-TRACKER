@@ -172,7 +172,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row">
+    <div className="min-h-[100dvh] flex flex-col lg:flex-row overflow-x-hidden">
       {/* Desktop Sidebar */}
       <aside
         className="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 border-r p-6 justify-between sticky top-0 h-screen"
@@ -306,7 +306,7 @@ export function App() {
       </div>
 
       {/* Main Content */}
-      <main className="flex-1 px-4 sm:px-8 py-6 sm:py-8 pb-24 lg:pb-10 max-w-6xl w-full mx-auto">
+      <main className="flex-1 min-w-0 px-4 sm:px-8 py-5 sm:py-8 pb-28 lg:pb-10 max-w-6xl w-full mx-auto">
         {activeTab === 'today' && (
           <DashboardView
             todayKey={todayKey}
@@ -342,7 +342,7 @@ export function App() {
 
       {/* Mobile Bottom Nav */}
       <nav
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t grid grid-cols-4 px-2 py-1.5 backdrop-blur-md"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t grid grid-cols-4 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-soft)',

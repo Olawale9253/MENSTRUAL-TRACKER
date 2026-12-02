@@ -62,13 +62,13 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
       </header>
 
       {/* Friendly Summary Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div
-          className="rounded-3xl border p-5"
+          className="rounded-3xl border p-4 sm:p-5"
           style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
         >
           <div className="text-xs text-[var(--text-secondary)]">Typical Cycle</div>
-          <div className="font-display text-3xl font-medium mt-1">
+          <div className="font-display text-2xl sm:text-3xl font-medium mt-1">
             {analysis.averageCycleLength} <span className="text-sm font-sans">days</span>
           </div>
           <div className="text-[11px] text-[var(--text-secondary)] mt-1">
@@ -77,11 +77,11 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
         </div>
 
         <div
-          className="rounded-3xl border p-5"
+          className="rounded-3xl border p-4 sm:p-5"
           style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
         >
           <div className="text-xs text-[var(--text-secondary)]">Typical Period</div>
-          <div className="font-display text-3xl font-medium mt-1">
+          <div className="font-display text-2xl sm:text-3xl font-medium mt-1">
             {analysis.averagePeriodLength} <span className="text-sm font-sans">days</span>
           </div>
           <div className="text-[11px] text-[var(--text-secondary)] mt-1">
@@ -90,11 +90,11 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
         </div>
 
         <div
-          className="rounded-3xl border p-5"
+          className="rounded-3xl border p-4 sm:p-5"
           style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
         >
           <div className="text-xs text-[var(--text-secondary)]">Your Rhythm</div>
-          <div className="font-display text-2xl sm:text-3xl font-medium mt-1">
+          <div className="font-display text-xl sm:text-3xl font-medium mt-1">
             {rhythm.title}
           </div>
           <div className="text-[11px] text-[var(--text-secondary)] mt-1">
@@ -103,11 +103,11 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
         </div>
 
         <div
-          className="rounded-3xl border p-5"
+          className="rounded-3xl border p-4 sm:p-5"
           style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border-soft)' }}
         >
           <div className="text-xs text-[var(--text-secondary)]">Days Checked In</div>
-          <div className="font-display text-3xl font-medium mt-1">{totalLoggedDays}</div>
+          <div className="font-display text-2xl sm:text-3xl font-medium mt-1">{totalLoggedDays}</div>
           <div className="text-[11px] text-[var(--text-secondary)] mt-1">
             Total days you&apos;ve logged
           </div>
@@ -265,8 +265,8 @@ export const InsightsView: React.FC<InsightsViewProps> = ({
             Your logged periods will appear here.
           </p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[400px] text-left text-sm">
               <thead>
                 <tr
                   className="border-b text-xs uppercase tracking-wider text-[var(--text-secondary)]"

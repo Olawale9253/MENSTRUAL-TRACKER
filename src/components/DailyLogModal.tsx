@@ -127,7 +127,7 @@ export const DailyLogModal: React.FC<DailyLogModalProps> = ({
       aria-label={`Log for ${formatLongDate(dateKey)}`}
     >
       <div
-        className="w-full sm:max-w-xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border shadow-2xl"
+        className="w-full sm:max-w-xl max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border shadow-2xl pb-6 sm:pb-0"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-soft)',
@@ -157,7 +157,7 @@ export const DailyLogModal: React.FC<DailyLogModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-6">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-6">
           {/* Flow */}
           <section>
             <div className="flex items-center gap-2 mb-3">
@@ -166,7 +166,7 @@ export const DailyLogModal: React.FC<DailyLogModalProps> = ({
                 {settings.discreetMode ? 'Cycle Flow' : 'Menstrual Flow'}
               </h3>
             </div>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
               {FLOW_OPTIONS.map((opt) => {
                 const active = flow === opt.value;
                 return (

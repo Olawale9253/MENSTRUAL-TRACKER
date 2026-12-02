@@ -92,12 +92,10 @@ export const CycleRing: React.FC<CycleRingProps> = ({
   };
 
   return (
-    <div className="relative flex flex-col items-center justify-center">
+    <div className="relative flex flex-col items-center justify-center w-full max-w-[260px] sm:max-w-[280px] mx-auto">
       <svg
-        width={size}
-        height={size}
         viewBox={`0 0 ${size} ${size}`}
-        className="overflow-visible select-none"
+        className="w-full h-auto aspect-square overflow-visible select-none"
         aria-label="Cycle progress ring"
       >
         {/* Background track */}
@@ -182,11 +180,11 @@ export const CycleRing: React.FC<CycleRingProps> = ({
       </svg>
 
       {/* Center Content */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-10">
+      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 sm:px-10">
         {currentDay ? (
           <>
             <span
-              className="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"
+              className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-1.5"
               style={{
                 backgroundColor: 'var(--bg-subtle)',
                 color: phaseMeta?.accentColor ?? 'var(--text-secondary)',
@@ -194,7 +192,7 @@ export const CycleRing: React.FC<CycleRingProps> = ({
             >
               {phaseLabel}
             </span>
-            <div className="font-display text-4xl font-semibold tracking-tight leading-none">
+            <div className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-none">
               Day {currentDay}
             </div>
             <p className="text-xs mt-2 leading-snug max-w-[165px] text-[var(--text-secondary)]">

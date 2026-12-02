@@ -66,7 +66,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </h1>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={goToday}
@@ -116,18 +116,18 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
 
       {/* Calendar Grid Card */}
       <div
-        className="rounded-3xl border p-4 sm:p-6"
+        className="rounded-3xl border p-3 sm:p-6"
         style={{
           backgroundColor: 'var(--bg-card)',
           borderColor: 'var(--border-soft)',
         }}
       >
         {/* Weekday Header */}
-        <div className="grid grid-cols-7 gap-1.5 mb-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-1.5 mb-2">
           {weekdays.map((day) => (
             <div
               key={day}
-              className="text-center text-[11px] font-semibold uppercase tracking-wider py-1 text-[var(--text-secondary)]"
+              className="text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider py-1 text-[var(--text-secondary)]"
             >
               {day}
             </div>
@@ -135,7 +135,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         </div>
 
         {/* Day Cells */}
-        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+        <div className="grid grid-cols-7 gap-1 sm:gap-2">
           {cells.map((cell) => {
             const log = logs[cell.dateKey];
             const isToday = cell.dateKey === todayKey;
@@ -176,7 +176,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 key={cell.dateKey}
                 type="button"
                 onClick={() => onSelectDate(cell.dateKey)}
-                className={`relative min-h-[58px] sm:min-h-[72px] p-1.5 sm:p-2 rounded-2xl flex flex-col items-center justify-between transition-all hover:scale-[1.02] cursor-pointer ${
+                className={`relative min-h-[48px] sm:min-h-[72px] p-1 sm:p-2 rounded-xl sm:rounded-2xl flex flex-col items-center justify-between transition-all hover:scale-[1.02] cursor-pointer min-w-0 ${
                   !cell.inCurrentMonth ? 'opacity-40' : ''
                 } ${isToday ? 'ring-2 ring-[var(--text-primary)]' : ''}`}
                 style={{
@@ -230,14 +230,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           className="mt-5 pt-4 border-t flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--text-secondary)]"
           style={{ borderColor: 'var(--border-soft)' }}
         >
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className="w-3 h-3 rounded-full"
               style={{ backgroundColor: 'var(--accent-rose)' }}
             />
             <span>{settings.discreetMode ? 'Logged Cycle' : 'Logged Period'}</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className="w-3 h-3 rounded-full border-2 border-dashed"
               style={{ borderColor: 'var(--accent-rose)' }}
@@ -246,14 +246,14 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
           {settings.showFertilityPredictions && (
             <>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className="w-3 h-3 rounded-full"
                   style={{ backgroundColor: 'var(--accent-amber-soft)' }}
                 />
                 <span>{settings.discreetMode ? 'Peak Days' : 'Fertile Window'}</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className="w-2.5 h-2.5 rounded-full ring-2 ring-[var(--accent-amber)]"
                   style={{ backgroundColor: 'var(--bg-card)' }}
@@ -262,7 +262,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
               </div>
             </>
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span
               className="w-2 h-2 rounded-full"
               style={{ backgroundColor: 'var(--accent-plum)' }}
