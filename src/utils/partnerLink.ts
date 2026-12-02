@@ -254,9 +254,11 @@ export function parsePartnerSnapshotFromUrl(todayKey?: string): PartnerSnapshot 
             .filter((x): x is SymptomId => Boolean(x))
         : undefined;
 
+      const fallbackChannel = `hf-${toBase64Url((name || 'partner').toLowerCase()).slice(0, 8)}`;
+
       return {
         v: 1,
-        channelId: channelId || '',
+        channelId: channelId || fallbackChannel,
         name: name || 'Your Partner',
         partnerName: partnerName || '',
         avgCycle,

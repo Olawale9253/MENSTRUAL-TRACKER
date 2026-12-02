@@ -63,7 +63,8 @@ export function App() {
   );
   const [previewPartner, setPreviewPartner] = useState<boolean>(false);
   const [partnerFeedback, setPartnerFeedback] = useState<PartnerFeedback[]>(() => {
-    const existing = loadPartnerFeedback();
+    // Mark previously-seen notifications as read on browser refresh so Today banners clear automatically
+    const existing = loadPartnerFeedback().map((item) => ({ ...item, read: true }));
     const fromUrl = parsePartnerFeedbackFromUrl();
     if (fromUrl && !existing.some((item) => item.id === fromUrl.id)) {
       if (typeof window !== 'undefined') {
@@ -247,10 +248,8 @@ export function App() {
     setPartnerFeedback((prev) => [fb, ...prev]);
   };
 
-  const handleDismissFeedback = (id: string) => {
-    setPartnerFeedback((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, read: true } : item))
-    );
+  const handleDismissFeedback = () => {
+    setPartnerFeedback((prev) => prev.map((item) => ({ ...item, read: true })));
   };
 
   if (showSplash) {

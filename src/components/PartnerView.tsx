@@ -251,7 +251,7 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
     const shareText = `${partnerLabel} viewed your HerFlow cycle and sent a caring note: "${trimmed}"`;
     try {
       await navigator.clipboard.writeText(`${shareText}\n${fbUrl}`);
-      setFeedbackSent('Offline fallback: caring note copied to clipboard.');
+      setFeedbackSent('Caring note copied! You can paste it in chat for her.');
     } catch {
       setFeedbackSent('Caring note saved!');
     }
