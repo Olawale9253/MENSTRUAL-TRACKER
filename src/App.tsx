@@ -248,9 +248,9 @@ export function App() {
         <div className="space-y-8">
           {/* Brand */}
           <div className="flex items-center gap-3 px-2">
-            <img src="/icon.svg" alt="Luna logo" className="w-9 h-9 rounded-xl shadow-xs" />
+            <img src="/icon.svg" alt="Miraeva logo" className="w-9 h-9 rounded-xl shadow-xs" />
             <div>
-              <div className="font-display text-xl font-semibold leading-none">Luna</div>
+              <div className="font-display text-xl font-semibold leading-none">Miraeva</div>
               <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                 Cycle &amp; Wellness
               </div>
@@ -336,8 +336,8 @@ export function App() {
         }}
       >
         <div className="flex items-center gap-2.5">
-          <img src="/icon.svg" alt="Luna logo" className="w-8 h-8 rounded-xl" />
-          <span className="font-display text-lg font-semibold">Luna</span>
+          <img src="/icon.svg" alt="Miraeva logo" className="w-8 h-8 rounded-xl" />
+          <span className="font-display text-lg font-semibold">Miraeva</span>
         </div>
         <div className="flex items-center gap-2">
           <button

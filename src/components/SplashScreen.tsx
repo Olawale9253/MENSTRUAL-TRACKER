@@ -33,7 +33,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         color: '#faf4f2',
       }}
       role="status"
-      aria-label="Loading Luna Cycle Intelligence"
+      aria-label="Loading Miraeva Cycle Intelligence"
     >
       {/* Lively Popping & Bouncing Crimson Droplet Emblem */}
       <div className="relative flex items-center justify-center mb-9 animate-luna-pop">
@@ -131,7 +131,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
           Cycle Intelligence &amp; Wellness
         </div>
         <h1 className="font-display text-5xl font-medium tracking-tight text-[#FAF3F0]">
-          Luna
+          Miraeva
         </h1>
       </div>
     </div>

@@ -346,7 +346,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                 Your Comfort &amp; Care
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-medium">
-                How can Luna best care for you?
+                How can Miraeva best care for you?
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
                 Share what you commonly experience so your insights feel truly personal.

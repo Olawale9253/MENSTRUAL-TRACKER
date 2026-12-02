@@ -125,7 +125,7 @@ export function buildPartnerShareUrl(snapshot: PartnerSnapshot): string {
   const base =
     typeof window !== 'undefined'
       ? `${window.location.origin}${window.location.pathname}`
-      : 'https://luna.app/';
+      : 'https://miraeva.app/';
   return `${base}?p=${token}`;
 }
 

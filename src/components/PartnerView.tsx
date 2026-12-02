@@ -199,7 +199,7 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
             </div>
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-rose)]">
-                {isPreview ? 'Partner View Preview' : 'Luna Partner Companion'}
+                {isPreview ? 'Partner View Preview' : 'Miraeva Partner Companion'}
               </div>
               <h1 className="font-display text-2xl sm:text-3xl font-medium">
                 {snapshot.partnerName
@@ -505,7 +505,7 @@ export const PartnerView: React.FC<PartnerViewProps> = ({
         </section>
 
         <footer className="text-center text-xs text-[var(--text-secondary)] pb-6">
-          Shared from {snapshot.name}&apos;s Luna Cycle Sanctuary ({formatShortDate(snapshot.updatedAt.slice(0, 10))})
+          Shared from {snapshot.name}&apos;s Miraeva Cycle Sanctuary ({formatShortDate(snapshot.updatedAt.slice(0, 10))})
         </footer>
       </div>
     </div>

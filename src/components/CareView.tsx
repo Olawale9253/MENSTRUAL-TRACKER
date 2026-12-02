@@ -57,12 +57,12 @@ export const CareView: React.FC<CareViewProps> = ({
     const partnerGreeting = settings.partnerName.trim()
       ? `Hey ${settings.partnerName.trim()}, `
       : 'Hey love, ';
-    const shareText = `${partnerGreeting}open my Luna Partner Link to see my cycle calendar, moods, symptoms, and how to support me today.`;
+    const shareText = `${partnerGreeting}open my Miraeva Partner Link to see my cycle calendar, moods, symptoms, and how to support me today.`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Luna Partner Companion',
+          title: 'Miraeva Partner Companion',
           text: shareText,
           url: partnerUrl,
         });
@@ -82,7 +82,7 @@ export const CareView: React.FC<CareViewProps> = ({
     const perm = await Notification.requestPermission();
     setNotifPermission(perm);
     if (perm === 'granted') {
-      new Notification('Luna Reminders Active', {
+      new Notification('Miraeva Reminders Active', {
         body: 'You will receive gentle cycle and check-in reminders.',
       });
       showToast('Notifications enabled!');
@@ -134,7 +134,7 @@ export const CareView: React.FC<CareViewProps> = ({
             <div>
               <h2 className="font-display text-lg font-medium">Partner Pairing Link</h2>
               <p className="text-xs text-[var(--text-secondary)]">
-                Send your personal link so your partner can open Luna and see your cycle calendar, moods, symptoms, and pregnancy chance.
+                Send your personal link so your partner can open Miraeva and see your cycle calendar, moods, symptoms, and pregnancy chance.
               </p>
             </div>
           </div>

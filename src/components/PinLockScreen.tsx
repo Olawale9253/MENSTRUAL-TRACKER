@@ -54,7 +54,7 @@ export const PinLockScreen: React.FC<PinLockScreenProps> = ({
         >
           <Lock className="w-5 h-5" />
         </div>
-        <h1 className="font-display text-2xl font-medium">Luna</h1>
+        <h1 className="font-display text-2xl font-medium">Miraeva</h1>
         <p className="text-xs text-[var(--text-secondary)] mt-1 mb-6">
           Enter your 4-digit PIN to unlock
         </p>
