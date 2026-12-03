@@ -298,6 +298,76 @@ export function App() {
     }
   }, [unreadCareCount]);
 
+  // Send a once-per-day device/PWA notification when her predicted period is close
+  useEffect(() => {
+    if (
+      urlPartnerSnapshot ||
+      previewPartner ||
+      showSplash ||
+      analysis.isOnPeriodToday ||
+      settings.periodReminderDays <= 0 ||
+      analysis.daysUntilNextPeriod === null ||
+      analysis.daysUntilNextPeriod < 0 ||
+      analysis.daysUntilNextPeriod > settings.periodReminderDays
+    ) {
+      return;
+    }
+
+    if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+      return;
+    }
+
+    const lastSentKey = 'herflow_last_period_notif_date';
+    if (localStorage.getItem(lastSentKey) === todayKey) {
+      return;
+    }
+
+    localStorage.setItem(lastSentKey, todayKey);
+
+    const days = analysis.daysUntilNextPeriod;
+    const title = settings.discreetMode
+      ? 'HerFlow Cycle Reminder'
+      : days === 0
+        ? 'HerFlow: Period Expected Today'
+        : `HerFlow: Period Expected in ${days} Day${days === 1 ? '' : 's'}`;
+    const body = settings.discreetMode
+      ? 'Your next cycle phase is approaching. Take extra care of yourself.'
+      : 'Take extra care of yourself and keep your cozy comforts ready.';
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then((reg) =>
+          reg.showNotification(title, {
+            body,
+            icon: '/icon.svg',
+            badge: '/icon.svg',
+          })
+        )
+        .catch(() => {
+          try {
+            new Notification(title, { body, icon: '/icon.svg' });
+          } catch {
+            // Ignore
+          }
+        });
+    } else {
+      try {
+        new Notification(title, { body, icon: '/icon.svg' });
+      } catch {
+        // Ignore
+      }
+    }
+  }, [
+    urlPartnerSnapshot,
+    previewPartner,
+    showSplash,
+    analysis.isOnPeriodToday,
+    analysis.daysUntilNextPeriod,
+    settings.periodReminderDays,
+    settings.discreetMode,
+    todayKey,
+  ]);
+
   const handleSelectTab = (tab: AppTab) => {
     setActiveTab(tab);
     if (tab === 'care' && unreadCareCount > 0) {
