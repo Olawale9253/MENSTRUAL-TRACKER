@@ -214,31 +214,33 @@ export function App() {
 
   const handleOnboardingComplete = ({
     settings: newSettings,
-    lastPeriodStart,
+    pastPeriodStarts,
   }: {
     settings: Partial<UserSettings>;
-    lastPeriodStart?: string;
+    pastPeriodStarts: string[];
   }) => {
     const mergedSettings = { ...settings, ...newSettings };
     setSettings(mergedSettings);
 
-    if (lastPeriodStart) {
+    if (pastPeriodStarts.length > 0) {
       const periodDays = mergedSettings.defaultPeriodLength;
       const newLogs: Record<string, DailyLog> = {};
       const nowIso = new Date().toISOString();
-      for (let i = 0; i < periodDays; i++) {
-        const dKey = addDays(lastPeriodStart, i);
-        if (dKey > todayKey) break;
-        newLogs[dKey] = {
-          date: dKey,
-          flow: i === 1 ? 'heavy' : i === 0 || i === 2 ? 'medium' : 'light',
-          symptoms: [],
-          moods: [],
-          painLevel: 0,
-          energyLevel: 3,
-          notes: '',
-          updatedAt: nowIso,
-        };
+      for (const startDate of pastPeriodStarts) {
+        for (let i = 0; i < periodDays; i++) {
+          const dKey = addDays(startDate, i);
+          if (dKey > todayKey) break;
+          newLogs[dKey] = {
+            date: dKey,
+            flow: i === 1 ? 'heavy' : i === 0 || i === 2 ? 'medium' : 'light',
+            symptoms: [],
+            moods: [],
+            painLevel: 0,
+            energyLevel: 3,
+            notes: '',
+            updatedAt: nowIso,
+          };
+        }
       }
       setLogs((prev) => ({ ...newLogs, ...prev }));
     }

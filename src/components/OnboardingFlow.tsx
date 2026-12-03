@@ -8,16 +8,18 @@ import {
   HeartHandshake,
   Link2,
   Moon,
+  Plus,
   Sparkles,
   Sun,
+  X,
 } from 'lucide-react';
 import { PartnerSnapshot, UserSettings } from '../types/cycle';
-import { formatLongDate, getTodayKey } from '../utils/date';
+import { diffDays, formatLongDate, getTodayKey } from '../utils/date';
 import { parsePartnerSnapshotFromInput } from '../utils/partnerLink';
 
 interface OnboardingResult {
   settings: Partial<UserSettings>;
-  lastPeriodStart?: string;
+  pastPeriodStarts: string[];
 }
 
 interface OnboardingFlowProps {
@@ -75,7 +77,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const [partnerLinkInput, setPartnerLinkInput] = useState('');
   const [partnerLinkError, setPartnerLinkError] = useState('');
   const [showPartnerBox, setShowPartnerBox] = useState(false);
-  const [lastPeriodStart, setLastPeriodStart] = useState('');
+  const [pastPeriodStarts, setPastPeriodStarts] = useState<string[]>(['']);
   const [cycleLength, setCycleLength] = useState(initialSettings.defaultCycleLength);
   const [periodLength, setPeriodLength] = useState(initialSettings.defaultPeriodLength);
   const [regularity, setRegularity] = useState('regular');
@@ -103,11 +105,26 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     );
   };
 
+  const validSortedStarts = pastPeriodStarts
+    .filter((d) => d.trim().length > 0)
+    .sort();
+
+  const computedCycleAvg = (() => {
+    if (validSortedStarts.length < 2) return null;
+    const diffs: number[] = [];
+    for (let i = 1; i < validSortedStarts.length; i++) {
+      const gap = diffDays(validSortedStarts[i - 1], validSortedStarts[i]);
+      if (gap >= 15 && gap <= 60) diffs.push(gap);
+    }
+    if (diffs.length === 0) return null;
+    return Math.round(diffs.reduce((a, b) => a + b, 0) / diffs.length);
+  })();
+
   const finishOnboarding = () => {
     onComplete({
       settings: {
         name: displayName,
-        defaultCycleLength: cycleLength,
+        defaultCycleLength: computedCycleAvg ?? cycleLength,
         defaultPeriodLength: periodLength,
         trackingGoals: [...goals, ...experiences],
         showFertilityPredictions: showFertility,
@@ -115,7 +132,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
         discreetMode,
         onboardingCompleted: true,
       },
-      lastPeriodStart: lastPeriodStart || undefined,
+      pastPeriodStarts: validSortedStarts,
     });
   };
 
@@ -304,38 +321,81 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
             </div>
 
             <div className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
-                  When did your most recent period begin? (optional)
-                </label>
-                <div
-                  className="relative w-full rounded-2xl border px-4 py-3 flex items-center justify-between gap-2 overflow-hidden"
-                  style={{
-                    backgroundColor: 'var(--bg-subtle)',
-                    borderColor: 'var(--border-soft)',
-                  }}
-                >
-                  <span
-                    className={`text-sm truncate ${
-                      lastPeriodStart
-                        ? 'font-medium text-[var(--text-primary)]'
-                        : 'text-[var(--text-secondary)]'
-                    }`}
-                  >
-                    {lastPeriodStart
-                      ? formatLongDate(lastPeriodStart)
-                      : 'Tap to choose a date'}
-                  </span>
-                  <CalendarHeart className="w-4 h-4 shrink-0 text-[var(--accent-rose)]" />
-                  <input
-                    type="date"
-                    max={todayKey}
-                    value={lastPeriodStart}
-                    onChange={(e) => setLastPeriodStart(e.target.value)}
-                    aria-label="When did your most recent period begin?"
-                    className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                  />
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-[var(--text-secondary)]">
+                    Past period start dates (optional)
+                  </label>
+                  {pastPeriodStarts.length < 6 && (
+                    <button
+                      type="button"
+                      onClick={() => setPastPeriodStarts((prev) => [...prev, ''])}
+                      className="flex items-center gap-1 text-xs font-semibold text-[var(--accent-rose)] hover:underline cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      Add past month
+                    </button>
+                  )}
                 </div>
+
+                {pastPeriodStarts.map((dateVal, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <div
+                      className="relative flex-1 min-w-0 rounded-2xl border px-4 py-3 flex items-center justify-between gap-2 overflow-hidden"
+                      style={{
+                        backgroundColor: 'var(--bg-subtle)',
+                        borderColor: 'var(--border-soft)',
+                      }}
+                    >
+                      <span
+                        className={`text-sm truncate ${
+                          dateVal
+                            ? 'font-medium text-[var(--text-primary)]'
+                            : 'text-[var(--text-secondary)]'
+                        }`}
+                      >
+                        {dateVal
+                          ? formatLongDate(dateVal)
+                          : idx === 0
+                            ? 'Most recent period start'
+                            : `Earlier period #${idx + 1}`}
+                      </span>
+                      <CalendarHeart className="w-4 h-4 shrink-0 text-[var(--accent-rose)]" />
+                      <input
+                        type="date"
+                        max={todayKey}
+                        value={dateVal}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setPastPeriodStarts((prev) =>
+                            prev.map((item, i) => (i === idx ? val : item))
+                          );
+                        }}
+                        aria-label={`Past period start ${idx + 1}`}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                    </div>
+                    {pastPeriodStarts.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPastPeriodStarts((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        className="p-2.5 rounded-xl border hover:bg-[var(--bg-subtle)] cursor-pointer shrink-0"
+                        style={{ borderColor: 'var(--border-soft)' }}
+                        aria-label="Remove date"
+                      >
+                        <X className="w-4 h-4 text-[var(--text-secondary)]" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+
+                {computedCycleAvg !== null && (
+                  <p className="text-xs font-medium text-[var(--accent-sage)]">
+                    Calculated from your past months: ~{computedCycleAvg}-day cycle
+                  </p>
+                )}
               </div>
 
               <div>
