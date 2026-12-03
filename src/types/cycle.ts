@@ -71,6 +71,8 @@ export interface PredictedWindow {
   ovulationDate: string;
   fertileStart: string;
   fertileEnd: string;
+  expectedPeakFlow: FlowIntensity;
+  expectedDailyFlows: FlowIntensity[];
 }
 
 export interface PhaseInfo {

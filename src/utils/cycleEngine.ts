@@ -202,6 +202,40 @@ export function analyzeCycles(
     }
   }
 
+  // Compute typical day-by-day flow pattern from logged episodes
+  const DEFAULT_FLOW_CURVE: FlowIntensity[] = ['medium', 'heavy', 'medium', 'light', 'light'];
+  const expectedDailyFlows: FlowIntensity[] = [];
+  for (let d = 0; d < averagePeriodLength; d++) {
+    const dayRanks: number[] = [];
+    for (const ep of episodes) {
+      const dKey = addDays(ep.startDate, d);
+      const log = logs[dKey];
+      if (log && log.flow !== 'none') {
+        dayRanks.push(FLOW_RANK[log.flow]);
+      }
+    }
+    if (dayRanks.length > 0) {
+      const avgRank = Math.round(
+        dayRanks.reduce((a, b) => a + b, 0) / dayRanks.length
+      );
+      const matched = (Object.keys(FLOW_RANK) as FlowIntensity[]).find(
+        (k) => FLOW_RANK[k] === avgRank
+      );
+      expectedDailyFlows.push(matched ?? 'medium');
+    } else {
+      expectedDailyFlows.push(
+        DEFAULT_FLOW_CURVE[Math.min(d, DEFAULT_FLOW_CURVE.length - 1)]
+      );
+    }
+  }
+
+  let expectedPeakFlow: FlowIntensity = 'medium';
+  for (const f of expectedDailyFlows) {
+    if (FLOW_RANK[f] > FLOW_RANK[expectedPeakFlow]) {
+      expectedPeakFlow = f;
+    }
+  }
+
   // Generate 3 future cycle predictions
   const predictions: PredictedWindow[] = [];
   const predictedPeriodDates = new Set<string>();
@@ -233,6 +267,8 @@ export function analyzeCycles(
         ovulationDate,
         fertileStart,
         fertileEnd,
+        expectedPeakFlow,
+        expectedDailyFlows,
       });
 
       for (let d = 0; d < averagePeriodLength; d++) {

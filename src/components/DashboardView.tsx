@@ -264,6 +264,11 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                     <div className="text-sm font-semibold truncate">
                       {nextPrediction ? formatShortDate(nextPrediction.periodStart) : 'Not set yet'}
                     </div>
+                    {nextPrediction && !settings.discreetMode && (
+                      <div className="text-[11px] text-[var(--text-secondary)] capitalize mt-0.5">
+                        Expected peak: {nextPrediction.expectedPeakFlow} flow
+                      </div>
+                    )}
                   </div>
                 </div>
                 {nextPrediction && (

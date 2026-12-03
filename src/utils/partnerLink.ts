@@ -171,7 +171,34 @@ export function parsePartnerFeedbackFromUrl(): PartnerFeedback | null {
 
 export function parsePartnerSnapshotFromUrl(todayKey?: string): PartnerSnapshot | null {
   if (typeof window === 'undefined') return null;
-  const params = new URLSearchParams(window.location.search);
+  return parsePartnerSnapshotFromSearch(window.location.search, todayKey);
+}
+
+export function parsePartnerSnapshotFromInput(
+  input: string,
+  todayKey?: string
+): PartnerSnapshot | null {
+  const trimmed = input.trim();
+  if (!trimmed) return null;
+
+  try {
+    if (trimmed.includes('://') || trimmed.includes('?')) {
+      const queryPart = trimmed.includes('?')
+        ? `?${trimmed.split('?').slice(1).join('?')}`
+        : '';
+      return parsePartnerSnapshotFromSearch(queryPart, todayKey);
+    }
+    return parsePartnerSnapshotFromSearch(`?p=${trimmed}`, todayKey);
+  } catch {
+    return null;
+  }
+}
+
+function parsePartnerSnapshotFromSearch(
+  search: string,
+  todayKey?: string
+): PartnerSnapshot | null {
+  const params = new URLSearchParams(search);
 
   // Compact ?p= format
   const shortRaw = params.get('p');

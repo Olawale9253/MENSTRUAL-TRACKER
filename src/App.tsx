@@ -305,6 +305,7 @@ export function App() {
       <OnboardingFlow
         initialSettings={settings}
         onComplete={handleOnboardingComplete}
+        onOpenPartnerLink={(snapshot) => setUrlPartnerSnapshot(snapshot)}
       />
     );
   }

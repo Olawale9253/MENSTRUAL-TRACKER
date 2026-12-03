@@ -78,6 +78,8 @@ describe('analyzeCycles', () => {
     expect(analysis.currentPhase).toBe('ovulation');
     expect(analysis.pregnancyChance).toBe('Peak');
     expect(analysis.predictions[0].periodStart).toBe('2026-02-26');
+    expect(analysis.predictions[0].expectedPeakFlow).toBe('heavy');
+    expect(analysis.predictions[0].expectedDailyFlows).toHaveLength(4);
     expect(analysis.daysUntilNextPeriod).toBe(14);
   });
 

@@ -6,12 +6,14 @@ import {
   Check,
   EyeOff,
   HeartHandshake,
+  Link2,
   Moon,
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { UserSettings } from '../types/cycle';
+import { PartnerSnapshot, UserSettings } from '../types/cycle';
 import { formatLongDate, getTodayKey } from '../utils/date';
+import { parsePartnerSnapshotFromInput } from '../utils/partnerLink';
 
 interface OnboardingResult {
   settings: Partial<UserSettings>;
@@ -21,6 +23,7 @@ interface OnboardingResult {
 interface OnboardingFlowProps {
   initialSettings: UserSettings;
   onComplete: (result: OnboardingResult) => void;
+  onOpenPartnerLink: (snapshot: PartnerSnapshot) => void;
 }
 
 const GOAL_OPTIONS = [
@@ -65,9 +68,13 @@ const REGULARITY_OPTIONS = [
 export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   initialSettings,
   onComplete,
+  onOpenPartnerLink,
 }) => {
   const [step, setStep] = useState(0);
   const [name, setName] = useState(initialSettings.name);
+  const [partnerLinkInput, setPartnerLinkInput] = useState('');
+  const [partnerLinkError, setPartnerLinkError] = useState('');
+  const [showPartnerBox, setShowPartnerBox] = useState(false);
   const [lastPeriodStart, setLastPeriodStart] = useState('');
   const [cycleLength, setCycleLength] = useState(initialSettings.defaultCycleLength);
   const [periodLength, setPeriodLength] = useState(initialSettings.defaultPeriodLength);
@@ -194,6 +201,76 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
                   borderColor: 'var(--border-soft)',
                 }}
               />
+            </div>
+
+            {/* Partner Link Paste Box for Male Partner */}
+            <div
+              className="rounded-2xl border p-4 space-y-3"
+              style={{
+                backgroundColor: 'var(--bg-subtle)',
+                borderColor: 'var(--border-soft)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPartnerBox((v) => !v);
+                  setPartnerLinkError('');
+                }}
+                className="w-full flex items-center justify-between gap-2 text-left cursor-pointer"
+              >
+                <span className="flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]">
+                  <Link2 className="w-4 h-4 text-[var(--accent-rose)]" />
+                  Are you a partner? Paste her link here
+                </span>
+                <span className="text-[11px] font-semibold text-[var(--accent-rose)]">
+                  {showPartnerBox ? 'Hide' : 'Open'}
+                </span>
+              </button>
+
+              {showPartnerBox && (
+                <div className="space-y-2.5 pt-1">
+                  <input
+                    type="text"
+                    placeholder="Paste the HerFlow Partner Link she sent you..."
+                    value={partnerLinkInput}
+                    onChange={(e) => {
+                      setPartnerLinkInput(e.target.value);
+                      setPartnerLinkError('');
+                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-[var(--accent-rose)]"
+                    style={{
+                      backgroundColor: 'var(--bg-card)',
+                      borderColor: 'var(--border-soft)',
+                    }}
+                  />
+                  {partnerLinkError && (
+                    <p className="text-[11px] font-medium text-red-500">
+                      {partnerLinkError}
+                    </p>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const parsed = parsePartnerSnapshotFromInput(
+                        partnerLinkInput,
+                        todayKey
+                      );
+                      if (!parsed) {
+                        setPartnerLinkError(
+                          'Please paste a valid HerFlow Partner Link.'
+                        );
+                        return;
+                      }
+                      onOpenPartnerLink(parsed);
+                    }}
+                    className="w-full py-2.5 rounded-xl text-xs font-semibold text-white cursor-pointer hover:opacity-95 transition-opacity"
+                    style={{ backgroundColor: 'var(--accent-rose)' }}
+                  >
+                    Open Partner View
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         )}
