@@ -94,6 +94,38 @@ export function App() {
       const existingIds = new Set(prev.map((item) => item.id));
       const newOnes = remoteItems.filter((item) => !existingIds.has(item.id));
       if (newOnes.length === 0) return prev;
+
+      // Notify user on device / installed PWA when partner views or sends feedback
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        const latest = newOnes[0];
+        const title =
+          latest.type === 'viewed'
+            ? `HerFlow: ${latest.partnerName} viewed your cycle`
+            : `HerFlow: Caring note from ${latest.partnerName}`;
+        const body =
+          latest.type === 'feedback' && latest.message
+            ? `"${latest.message}"`
+            : 'Open Care in HerFlow to view activity.';
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.ready
+            .then((reg) => reg.showNotification(title, { body, icon: '/icon.svg', badge: '/icon.svg' }))
+            .catch(() => {
+              try {
+                new Notification(title, { body, icon: '/icon.svg' });
+              } catch {
+                // Ignore notification errors on restricted browsers
+              }
+            });
+        } else {
+          try {
+            new Notification(title, { body, icon: '/icon.svg' });
+          } catch {
+            // Ignore
+          }
+        }
+      }
+
       return [...newOnes, ...prev].sort((a, b) =>
         b.viewedAt.localeCompare(a.viewedAt)
       );
@@ -252,6 +284,19 @@ export function App() {
     () => partnerFeedback.filter((item) => !item.read).length,
     [partnerFeedback]
   );
+
+  // Sync unread count to the installed PWA app icon badge on phone/desktop
+  useEffect(() => {
+    const nav = navigator as Navigator & {
+      setAppBadge?: (count?: number) => Promise<void>;
+      clearAppBadge?: () => Promise<void>;
+    };
+    if (unreadCareCount > 0 && typeof nav.setAppBadge === 'function') {
+      nav.setAppBadge(unreadCareCount).catch(() => {});
+    } else if (unreadCareCount === 0 && typeof nav.clearAppBadge === 'function') {
+      nav.clearAppBadge().catch(() => {});
+    }
+  }, [unreadCareCount]);
 
   const handleSelectTab = (tab: AppTab) => {
     setActiveTab(tab);

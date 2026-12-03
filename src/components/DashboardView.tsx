@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Activity,
   Baby,
@@ -9,6 +9,8 @@ import {
   GlassWater,
   Leaf,
   Plus,
+  Quote,
+  RefreshCw,
   Sparkles,
   Sun,
   Utensils,
@@ -16,6 +18,7 @@ import {
 import { CycleAnalysis, DailyLog, UserSettings } from '../types/cycle';
 import { PHASE_INFO, SELF_CARE_OPTIONS } from '../utils/constants';
 import { addDays, formatLongDate, formatShortDate, parseDateKey } from '../utils/date';
+import { ComfortQuote, pickRandomComfortQuote } from '../utils/quotes';
 import { CycleRing } from './CycleRing';
 
 interface DashboardViewProps {
@@ -40,6 +43,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const todayLog = logs[todayKey];
   const phaseInfo = analysis.currentPhase ? PHASE_INFO[analysis.currentPhase] : null;
   const nextPrediction = analysis.predictions[0] ?? null;
+  const [quote, setQuote] = useState<ComfortQuote>(() => pickRandomComfortQuote());
 
   const recentDays = Array.from({ length: 7 }, (_, i) => addDays(todayKey, i - 6));
 
@@ -139,6 +143,36 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </button>
         </div>
       </header>
+
+      {/* Comforting Motivation Quote (refreshes on every visit/reload) */}
+      <div
+        className="rounded-3xl border p-5 flex items-start justify-between gap-4"
+        style={{
+          backgroundColor: 'var(--accent-rose-soft)',
+          borderColor: 'var(--border-soft)',
+        }}
+      >
+        <div className="flex items-start gap-3">
+          <Quote className="w-5 h-5 shrink-0 text-[var(--accent-rose)] mt-0.5" />
+          <div>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-rose)]">
+              {quote.tag}
+            </span>
+            <p className="font-display text-base sm:text-lg font-medium leading-snug mt-0.5">
+              &ldquo;{quote.text}&rdquo;
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setQuote((prev) => pickRandomComfortQuote(prev.text))}
+          className="p-2 rounded-full hover:bg-black/5 transition-colors cursor-pointer shrink-0"
+          title="New comforting quote"
+          aria-label="New comforting quote"
+        >
+          <RefreshCw className="w-4 h-4 text-[var(--accent-rose)]" />
+        </button>
+      </div>
 
       {/* Main Grid: Cycle Ring + Milestones */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
